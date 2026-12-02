@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dayahead"
+version = "0.1.0"
+description = "Probabilistic day-ahead electricity price forecasting for Germany (DE-LU) with automated validation and monitoring."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+# Что нужно, чтобы проект вообще работал (ядро: данные, признаки, модели, пайплайн)
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "pyarrow>=14.0",          # parquet
+    "scipy>=1.11",            # KS-тест, статистика
+    "scikit-learn>=1.4",      # LASSO (LEAR), метрики
+    "statsmodels>=0.14",
+    "lightgbm>=4.3",          # квантильные модели
+    "entsoe-py>=0.6",         # клиент ENTSO-E
+    "requests>=2.31",         # Open-Meteo, Energy-Charts
+    "tenacity>=8.2",          # повторные попытки с нарастающей паузой
+    "python-dotenv>=1.0",     # чтение .env с токеном
+]
+
+[project.optional-dependencies]
+# Инструменты разработчика: pip install -e ".[dev]"
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.5",
+    "pre-commit>=3.7",
+]
+# Дашборд: pip install -e ".[app]"
+app = [
+    "streamlit>=1.35",
+    "plotly>=5.20",
+]
+# Офлайн-эксперименты: подбор гиперпараметров и учёт моделей
+research = [
+    "optuna>=3.6",
+    "mlflow>=2.12",
+    "matplotlib>=3.8",
+]
+# Отчёты по дрейфу (тяжёлая библиотека, ставьте только если нужна)
+monitoring = [
+    "evidently>=0.4",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# --- instruments set up ---
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]   # ошибки, неиспользуемые импорты, сортировка импортов и т.д.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
