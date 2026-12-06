@@ -31,6 +31,13 @@ def fetch_day_ahead_prices(start: str, end: str) -> pd.Series:
     return prices.rename("price_eur_mwh")
 
 
+def day_hours(target_date: str) -> pd.DatetimeIndex:
+    """UTC hourly timestamps of one local (Europe/Berlin) calendar day: 23, 24 or 25 hours."""
+    start = pd.Timestamp(target_date).tz_localize(LOCAL_TZ)
+    end = (pd.Timestamp(target_date) + pd.Timedelta(days=1)).tz_localize(LOCAL_TZ)
+    return pd.date_range(start, end, freq="h", inclusive="left").tz_convert("UTC")
+
+
 def to_hourly(prices: pd.Series) -> pd.Series:
     """Aggregate to hourly mean. Missing hours stay as NaN so checks can see them."""
     return prices.resample("1h").mean()
@@ -47,3 +54,4 @@ def check_prices(hourly: pd.Series) -> dict:
         "first": hourly.index.min(),
         "last": hourly.index.max(),
     }
+
