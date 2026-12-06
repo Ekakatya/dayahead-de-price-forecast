@@ -49,8 +49,15 @@ monitoring = [
     "evidently>=0.4",
 ]
 
+notebook = [
+    "jupyterlab>=4.0",
+    "ipykernel>=6.29",
+    "matplotlib>=3.8",
+]
+
 [tool.setuptools.packages.find]
 where = ["src"]
+
 
 # --- instruments set up ---
 
