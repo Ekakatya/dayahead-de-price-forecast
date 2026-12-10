@@ -49,7 +49,8 @@ def test_all_models_are_scored_on_the_same_hours():
     prices = make_prices("2026-11-01", "2026-12-31 23:00")
     # remove one day: it breaks the actual for that day and naive for the next day,
     # seasonal naive for the day 7 days later
-    prices = prices[(prices.index < day_hours("2026-12-05")[0]) | (prices.index > day_hours("2026-12-05")[-1])]
+    gap = day_hours("2026-12-05")
+    prices = prices[(prices.index < gap[0]) | (prices.index > gap[-1])]
 
     results = run_backtest(prices, [naive(), seasonal_naive()], "2026-12-01", "2026-12-15")
 

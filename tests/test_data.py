@@ -1,8 +1,8 @@
 import pandas as pd
+import pytest
 
 from dayahead.data import to_hourly
 
-import pytest
 
 @pytest.mark.parametrize("day, next_day, n_hours", [
     ("2026-03-29", "2026-03-30", 23),   # весна: часы вперёд

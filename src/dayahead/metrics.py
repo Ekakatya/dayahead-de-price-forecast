@@ -27,7 +27,7 @@ def me(y, f) -> float:
 
 
 def rmae(y, f, f_ref) -> float:
-    """MAE of the model relative to a reference forecast (naive). Below 1 = better than reference."""
+    """Model MAE relative to a reference forecast (naive). Below 1 = better than reference."""
     return mae(y, f) / mae(y, f_ref)
 
 
