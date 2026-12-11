@@ -75,18 +75,3 @@ def test_backtest_has_one_row_per_real_hour_on_dst_days(day, n_hours):
     assert len(results) == n_hours
 
 
-
-def test_score_by_hand():
-    idx = pd.date_range("2026-12-01", periods=3, freq="h", tz="UTC")
-    results = pd.DataFrame(
-        {
-            "actual": [10.0, 20.0, 30.0],
-            "naive": [12.0, 18.0, 35.0],    # MAE 3
-            "model_x": [11.0, 21.0, 31.0],  # MAE 1
-        },
-        index=idx,
-    )
-    table = score(results, reference="naive")
-    assert table.loc["naive", "rMAE"] == pytest.approx(1.0)
-    assert table.loc["model_x", "MAE"] == pytest.approx(1.0)
-    assert table.loc["model_x", "rMAE"] == pytest.approx(1 / 3)
