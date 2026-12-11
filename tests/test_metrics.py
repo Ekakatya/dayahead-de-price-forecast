@@ -1,3 +1,11 @@
+"""Metric formulas (metrics.py), checked against hand-calculated values.
+
+- MAE and RMSE
+- bias (ME): sign convention, positive = forecast too high
+- rMAE relative to a reference forecast
+- pinball loss: asymmetric penalty at the 0.9 quantile, equals MAE / 2 at the median
+"""
+
 import pytest
 
 from dayahead.metrics import mae, me, pinball_loss, rmae, rmse

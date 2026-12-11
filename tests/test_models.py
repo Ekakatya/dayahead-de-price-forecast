@@ -1,3 +1,10 @@
+"""Benchmark models (models.py).
+
+- naive = same local hour yesterday; seasonal naive = same local hour a week ago
+- lags follow local clock time, not a plain 24-hour shift, across DST changes
+- forecasts are complete (23 / 24 / 25 values, no gaps) on and after DST change days
+"""
+
 import numpy as np
 import pandas as pd
 import pytest

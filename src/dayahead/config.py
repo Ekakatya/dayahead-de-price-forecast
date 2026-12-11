@@ -10,6 +10,8 @@ HISTORY_START = "2019-01-01"   # start of the history we download
 # --- Paths ---
 ROOT = Path(__file__).resolve().parents[2]
 LOCAL_DATA_DIR = ROOT / "local_data"          # local only, in .gitignore
-
-RAW_PRICES_PATH = LOCAL_DATA_DIR / "prices_raw.parquet"      # исходное разрешение
-PRICES_PATH = LOCAL_DATA_DIR / "prices_hourly.parquet"       # часовая версия для первой модели
+RAW_PRICES_PATH = LOCAL_DATA_DIR / "prices_raw.parquet"      # original resolution, untouched
+PRICES_PATH = LOCAL_DATA_DIR / "prices_hourly.parquet"       # hourly version for the first model
+RAW_LOAD_PATH = LOCAL_DATA_DIR / "load_forecast_raw.parquet"
+RAW_WIND_SOLAR_PATH = LOCAL_DATA_DIR / "wind_solar_forecast_raw.parquet"
+FUNDAMENTALS_PATH = LOCAL_DATA_DIR / "fundamentals_hourly.parquet"   # load + wind + solar, hourly
