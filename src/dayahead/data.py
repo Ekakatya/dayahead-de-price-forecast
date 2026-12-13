@@ -2,6 +2,7 @@
 
 import os
 
+import numpy as np
 import pandas as pd
 from dotenv import load_dotenv
 from entsoe import EntsoePandasClient
@@ -92,6 +93,22 @@ def day_hours(target_date: str) -> pd.DatetimeIndex:
     start = pd.Timestamp(target_date).tz_localize(LOCAL_TZ)
     end = (pd.Timestamp(target_date) + pd.Timedelta(days=1)).tz_localize(LOCAL_TZ)
     return pd.date_range(start, end, freq="h", inclusive="left").tz_convert("UTC")
+
+
+def values_days_ago(series: pd.Series, index: pd.DatetimeIndex, days: int) -> np.ndarray:
+    """Value at the same LOCAL clock time `days` days earlier, for each timestamp in `index`.
+
+    `series` and `index` are in UTC. Shifting by local calendar days (not by 24 h) keeps hours
+    aligned across DST changes. Repeated autumn hour -> its first occurrence; skipped spring
+    hour -> the next hour. Missing values stay NaN.
+    """
+    wall = index.tz_convert(LOCAL_TZ).tz_localize(None) - pd.Timedelta(days=days)
+    source = wall.tz_localize(
+        LOCAL_TZ,
+        ambiguous=np.ones(len(wall), dtype=bool),
+        nonexistent="shift_forward",
+    )
+    return series.reindex(source.tz_convert("UTC")).to_numpy()
 
 
 def to_hourly(data: pd.Series | pd.DataFrame) -> pd.Series | pd.DataFrame:

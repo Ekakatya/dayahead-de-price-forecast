@@ -23,6 +23,7 @@ dependencies = [
     "requests>=2.31",         # Open-Meteo, Energy-Charts
     "tenacity>=8.2",          # повторные попытки с нарастающей паузой
     "python-dotenv>=1.0",     # чтение .env с токеном
+    "holidays>=0.50",         # государственные праздники Германии
 ]
 
 [project.optional-dependencies]
@@ -38,6 +39,12 @@ app = [
     "streamlit>=1.35",
     "plotly>=5.20",
 ]
+# Ноутбуки: pip install -e ".[dev,notebook]"
+notebook = [
+    "jupyterlab>=4.0",
+    "ipykernel>=6.29",
+    "matplotlib>=3.8",
+]
 # Офлайн-эксперименты: подбор гиперпараметров и учёт моделей
 research = [
     "optuna>=3.6",
@@ -49,17 +56,10 @@ monitoring = [
     "evidently>=0.4",
 ]
 
-notebook = [
-    "jupyterlab>=4.0",
-    "ipykernel>=6.29",
-    "matplotlib>=3.8",
-]
-
 [tool.setuptools.packages.find]
 where = ["src"]
 
-
-# --- instruments set up ---
+# --- Настройки инструментов ---
 
 [tool.ruff]
 line-length = 100
