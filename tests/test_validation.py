@@ -1,19 +1,11 @@
-"""Backtest harness (validation.py).
-
-- no data leakage: a deliberately cheating model cannot see the target day
-- all models are scored on exactly the same hours
-- score table (MAE, rMAE) matches a hand calculation
-- DST change days give 23 / 25 rows
-"""
-
 import numpy as np
 import pandas as pd
 import pytest
 
 from dayahead.config import LOCAL_TZ
 from dayahead.data import day_hours
-from dayahead.models import naive, seasonal_naive
-from dayahead.validation import run_backtest, score
+from dayahead.models import HistoricalErrorQuantiles, naive, seasonal_naive
+from dayahead.validation import run_backtest, run_quantile_backtest, score, score_quantiles
 
 
 def make_prices(start: str, end: str) -> pd.Series:
@@ -75,3 +67,58 @@ def test_backtest_has_one_row_per_real_hour_on_dst_days(day, n_hours):
     assert len(results) == n_hours
 
 
+# --- quantile backtest ---
+
+
+class QuantilePeeker:
+    """A deliberately cheating quantile model: copies the real prices of the target day."""
+
+    name = "peeker"
+
+    def predict_quantiles(self, prices, target_date):
+        return prices.reindex(day_hours(target_date)).to_frame(0.5)
+
+
+def test_quantile_backtest_hides_the_target_day_from_models():
+    prices = make_prices("2026-06-01", "2026-09-30 23:00")
+    models = [QuantilePeeker()]
+    actual, forecasts = run_quantile_backtest(prices, models, "2026-09-10", "2026-09-12")
+    assert actual.empty and forecasts["peeker"].empty
+
+
+def test_quantile_backtest_keeps_only_hours_complete_for_all_models():
+    prices = make_prices("2026-06-01", "2026-09-30 23:00")
+    gap = day_hours("2026-09-05")
+    prices = prices[~prices.index.isin(gap)]       # actual of 5 Sep, naive of 6 Sep missing
+    models = [naive(), HistoricalErrorQuantiles(naive(), min_errors=10)]
+    actual, forecasts = run_quantile_backtest(prices, models, "2026-09-03", "2026-09-08")
+    days = set(actual.index.tz_convert(LOCAL_TZ).strftime("%Y-%m-%d"))
+    assert {"2026-09-05", "2026-09-06"}.isdisjoint(days)
+    assert len(actual) == (6 - 2) * 24
+    assert all(len(frame) == len(actual) for frame in forecasts.values())
+
+
+def test_score_quantiles_by_hand():
+    idx = pd.date_range("2026-12-01", periods=4, freq="h", tz="UTC")
+    actual = pd.Series([10.0, 20.0, 30.0, 40.0], index=idx)
+    naive_q = pd.DataFrame({0.5: [12.0, 18.0, 35.0, 39.0]}, index=idx)      # abs errors 2, 2, 5, 1
+    levels = [0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95]
+    rows = [                       # one list of quantiles per hour
+        [-2, 2, 8, 11, 12, 18, 22],       # actual 10: inside the 50% interval, median +1
+        [8, 12, 15, 19, 19.5, 28, 32],    # actual 20: above the 50% interval, median -1
+        [18, 22, 26, 31, 34, 38, 42],     # actual 30: inside, median +1
+        [28, 32, 35, 39, 39.5, 48, 52],   # actual 40: above the 50% interval, median -1
+    ]
+    model_q = pd.DataFrame(rows, index=idx, columns=levels)
+
+    table = score_quantiles(actual, {"naive": naive_q, "model": model_q}, reference="naive")
+
+    assert table.loc["naive", "rMAE"] == pytest.approx(1.0)
+    assert table.loc["model", "MAE"] == pytest.approx(1.0)
+    assert table.loc["model", "ME"] == pytest.approx(0.0)
+    assert table.loc["model", "rMAE"] == pytest.approx(1.0 / 2.5)
+    assert table.loc["model", "cover50"] == pytest.approx(0.5)             # hours 1 and 3
+    assert table.loc["model", "width50"] == pytest.approx(5.25)            # (4 + 4.5 + 8 + 4.5) / 4
+    assert table.loc["model", "cover90"] == pytest.approx(1.0)
+    assert table.loc["model", "width90"] == pytest.approx(24.0)
+    assert pd.isna(table.loc["naive", "pinball"])        # a median-only forecast has no intervals

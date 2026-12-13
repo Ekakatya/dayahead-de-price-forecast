@@ -36,3 +36,23 @@ def pinball_loss(y, q_pred, tau: float) -> float:
     y, q = _arrays(y, q_pred)
     diff = y - q
     return float(np.mean(np.maximum(tau * diff, (tau - 1) * diff)))
+
+
+def coverage(y, lower, upper) -> float:
+    """Share of observations inside the interval [lower, upper]."""
+    y, lower, upper = _arrays(y, lower, upper)
+    return float(np.mean((y >= lower) & (y <= upper)))
+
+
+def interval_width(lower, upper) -> float:
+    """Mean width of the interval."""
+    lower, upper = _arrays(lower, upper)
+    return float(np.mean(upper - lower))
+
+
+def mean_pinball(y, quantiles) -> float:
+    """Pinball loss averaged over all quantile levels.
+
+    `quantiles` is a DataFrame whose columns are the levels (0.05 ... 0.95).
+    """
+    return float(np.mean([pinball_loss(y, quantiles[tau], tau) for tau in quantiles.columns]))

@@ -1,16 +1,16 @@
-"""Benchmark models (models.py).
-
-- naive = same local hour yesterday; seasonal naive = same local hour a week ago
-- lags follow local clock time, not a plain 24-hour shift, across DST changes
-- forecasts are complete (23 / 24 / 25 values, no gaps) on and after DST change days
-"""
-
 import numpy as np
 import pandas as pd
 import pytest
 
 from dayahead.config import LOCAL_TZ
-from dayahead.models import naive, seasonal_naive
+from dayahead.data import day_hours
+from dayahead.models import (
+    QUANTILES,
+    HistoricalErrorQuantiles,
+    QuantileLightGBM,
+    naive,
+    seasonal_naive,
+)
 
 
 def make_prices(start: str, end: str) -> pd.Series:
@@ -59,3 +59,136 @@ def test_lag_follows_local_clock_not_24_hours():
     prices = make_prices("2026-10-01", "2026-11-15 23:00")
     fc = naive().predict(prices, "2026-10-26")
     assert fc[local("2026-10-26 00:00")] == prices[local("2026-10-25 00:00")]
+
+
+def test_lag_benchmarks_have_only_the_median_as_a_quantile_forecast():
+    prices = make_prices("2026-11-01", "2026-12-31 23:00")
+    quantiles = naive().predict_quantiles(prices, "2026-12-10")
+    assert list(quantiles.columns) == [0.5]
+    pd.testing.assert_series_equal(
+        quantiles[0.5], naive().predict(prices, "2026-12-10"), check_names=False
+    )
+
+
+# --- historical-error quantiles ---
+
+
+def steps_prices() -> pd.Series:
+    """Daily price changes cycle through -20, -10, 0, 10, 20 (the same for all 24 hours)."""
+    idx = pd.date_range("2026-05-01", "2026-09-30 23:00", freq="h", tz=LOCAL_TZ).tz_convert("UTC")
+    day = np.asarray((idx.tz_convert(LOCAL_TZ).normalize().tz_localize(None)
+                      - pd.Timestamp("2026-05-01")).days)
+    changes = np.array([-20, -10, 0, 10, 20])[day % 5]
+    daily_level = pd.Series(changes).groupby(day).first().cumsum() + 100.0
+    return pd.Series(daily_level.reindex(day).to_numpy(), index=idx)
+
+
+def test_historical_error_quantiles_by_hand():
+    prices = steps_prices()
+    model = HistoricalErrorQuantiles(naive())          # window of 90 days = 18 full cycles
+    forecast = model.predict_quantiles(prices, "2026-09-20")
+
+    point = prices[pd.Timestamp("2026-09-19 12:00", tz=LOCAL_TZ)]    # naive forecast
+    # the errors are 18 times each of -20, -10, 0, 10, 20, so the quantiles are known
+    expected = [-20, -20, -10, 0, 10, 20, 20]
+    assert list(forecast.columns) == list(QUANTILES)
+    assert len(forecast) == 24
+    row = forecast.loc[pd.Timestamp("2026-09-20 12:00", tz=LOCAL_TZ)]
+    assert list(row - point) == expected
+
+
+def test_historical_error_quantiles_need_enough_history():
+    prices = steps_prices()
+    prices = prices[prices.index >= pd.Timestamp("2026-09-01", tz=LOCAL_TZ)]   # only 19 days
+    forecast = HistoricalErrorQuantiles(naive()).predict_quantiles(prices, "2026-09-20")
+    assert forecast.isna().all().all()
+
+
+def test_historical_error_quantiles_ignore_the_target_day_and_later():
+    prices = steps_prices()
+    tampered = prices.copy()
+    tampered[tampered.index >= day_hours("2026-09-20")[0]] += 1000.0
+    # a short window, so that one leaked observation would visibly move the quantiles
+    model = HistoricalErrorQuantiles(seasonal_naive(), window_days=10, min_errors=5)
+    pd.testing.assert_frame_equal(
+        model.predict_quantiles(prices, "2026-09-20"),
+        model.predict_quantiles(tampered, "2026-09-20"),
+    )
+
+
+# --- quantile LightGBM ---
+
+
+def lightgbm_data():
+    """Price depends on the residual load (plus noise), so the model has something to learn."""
+    rng = np.random.default_rng(0)
+    idx = pd.date_range("2026-04-01", "2026-09-30 23:00", freq="h", tz=LOCAL_TZ).tz_convert("UTC")
+    n = len(idx)
+    hour = np.asarray(idx.tz_convert(LOCAL_TZ).hour)
+    noise = rng.normal(0, 1500, n)
+    fundamentals = pd.DataFrame(
+        {
+            "load_forecast_mw": 50000 + 8000 * np.sin(hour / 24 * 2 * np.pi) + noise,
+            "solar_mw": np.clip(rng.normal(5000, 3000, n), 0, None),
+            "wind_onshore_mw": np.clip(rng.normal(12000, 6000, n), 0, None),
+            "wind_offshore_mw": 2000.0,
+        },
+        index=idx,
+    )
+    residual = fundamentals["load_forecast_mw"] - fundamentals[
+        ["solar_mw", "wind_onshore_mw", "wind_offshore_mw"]
+    ].sum(axis=1)
+    prices = pd.Series(40 + 0.004 * residual + rng.normal(0, 3, n), index=idx)
+    return prices, fundamentals
+
+
+SMALL_MODEL = {"n_estimators": 60, "num_leaves": 8, "min_child_samples": 20}
+
+
+def known_before(prices: pd.Series, day: str) -> pd.Series:
+    return prices.iloc[: prices.index.searchsorted(day_hours(day)[0])]
+
+
+def test_lightgbm_quantiles_have_the_right_shape_and_never_cross():
+    prices, fundamentals = lightgbm_data()
+    model = QuantileLightGBM(fundamentals, params=SMALL_MODEL).fit(
+        prices, "2026-04-10", "2026-08-31"
+    )
+    quantiles = model.predict_quantiles(known_before(prices, "2026-09-10"), "2026-09-10")
+    assert list(quantiles.columns) == list(QUANTILES)
+    assert len(quantiles) == 24
+    assert not quantiles.isna().any().any()
+    assert (np.diff(quantiles.to_numpy(), axis=1) >= 0).all()
+
+
+def test_lightgbm_learns_the_relationship_and_beats_naive():
+    prices, fundamentals = lightgbm_data()
+    model = QuantileLightGBM(fundamentals, params=SMALL_MODEL).fit(
+        prices, "2026-04-10", "2026-08-31"
+    )
+    model_errors, naive_errors, inside = [], [], []
+    for day in pd.date_range("2026-09-05", "2026-09-25").strftime("%Y-%m-%d"):
+        known = known_before(prices, day)
+        quantiles = model.predict_quantiles(known, day)
+        actual = prices.reindex(quantiles.index)
+        model_errors.append((quantiles[0.5] - actual).abs().mean())
+        naive_errors.append((naive().predict(known, day) - actual).abs().mean())
+        inside.append(((actual >= quantiles[0.05]) & (actual <= quantiles[0.95])).mean())
+    assert np.mean(model_errors) < 0.5 * np.mean(naive_errors)
+    assert 0.8 <= np.mean(inside) <= 1.0          # the 90% interval is roughly honest
+
+
+def test_lightgbm_gives_no_forecast_for_hours_with_missing_inputs():
+    prices, fundamentals = lightgbm_data()
+    model = QuantileLightGBM(fundamentals, params=SMALL_MODEL).fit(
+        prices, "2026-04-10", "2026-08-31"
+    )
+    known = known_before(prices, "2026-09-10")
+    known = known[~known.index.isin(day_hours("2026-09-09"))]    # the previous day is missing
+    assert model.predict_quantiles(known, "2026-09-10").isna().all().all()
+
+
+def test_lightgbm_must_be_fitted_before_predicting():
+    prices, fundamentals = lightgbm_data()
+    with pytest.raises(RuntimeError):
+        QuantileLightGBM(fundamentals).predict_quantiles(prices, "2026-09-10")

@@ -1,14 +1,16 @@
-"""Metric formulas (metrics.py), checked against hand-calculated values.
-
-- MAE and RMSE
-- bias (ME): sign convention, positive = forecast too high
-- rMAE relative to a reference forecast
-- pinball loss: asymmetric penalty at the 0.9 quantile, equals MAE / 2 at the median
-"""
-
+import pandas as pd
 import pytest
 
-from dayahead.metrics import mae, me, pinball_loss, rmae, rmse
+from dayahead.metrics import (
+    coverage,
+    interval_width,
+    mae,
+    me,
+    mean_pinball,
+    pinball_loss,
+    rmae,
+    rmse,
+)
 
 # hand calculation: errors (forecast - actual) are [2, -2, 5]
 Y = [10, 20, 30]
@@ -42,3 +44,19 @@ def test_pinball_penalises_underprediction_more_for_high_quantile():
 
 def test_pinball_at_median_is_half_of_mae():
     assert pinball_loss(Y, F, 0.5) == pytest.approx(mae(Y, F) / 2)
+
+
+def test_coverage_counts_observations_inside_the_interval():
+    # 1 and 2 are inside [0, 2] (borders count), 3 is outside [5, 6], 4 is inside [0, 10]
+    assert coverage([1, 2, 3, 4], [0, 0, 5, 0], [2, 2, 6, 10]) == pytest.approx(0.75)
+
+
+def test_interval_width_is_the_mean_distance_between_the_bounds():
+    assert interval_width([0, 0, 5, 0], [2, 2, 6, 10]) == pytest.approx(3.75)   # (2+2+1+10)/4
+
+
+def test_mean_pinball_averages_over_the_quantile_levels():
+    # actual 100 twice; forecasts 90 and 110 for both levels
+    quantiles = pd.DataFrame({0.1: [90.0, 110.0], 0.9: [90.0, 110.0]})
+    # level 0.1: (0.1 * 10 + 0.9 * 10) / 2 = 5; level 0.9: (0.9 * 10 + 0.1 * 10) / 2 = 5
+    assert mean_pinball([100, 100], quantiles) == pytest.approx(5.0)

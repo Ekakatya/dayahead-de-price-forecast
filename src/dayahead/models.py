@@ -1,17 +1,41 @@
-"""Forecasting models. Benchmarks for now; quantile models are added later.
+"""Forecasting models.
 
-Model interface: an object with `name` and `predict(prices, target_date) -> pd.Series`.
-`prices` is the hourly price history (UTC index) known at issue time. The result is the
-forecast for every hour of the local day `target_date`, indexed in UTC.
+Model interface: an object with `name` and `predict_quantiles(prices, target_date)`, which returns
+a DataFrame with one row per hour of the local day `target_date` (UTC index) and one column per
+quantile level (0.5 = median). `prices` is the hourly price history (UTC index) known at issue
+time. Every model also has `predict(...)`, the median as a Series.
 """
 
+import numpy as np
 import pandas as pd
+from lightgbm import LGBMRegressor
 
+from dayahead.config import LOCAL_TZ
 from dayahead.data import day_hours, values_days_ago
+from dayahead.features import FEATURE_COLUMNS, build_features, make_dataset
+
+QUANTILES = (0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95)
+
+DEFAULT_LGBM_PARAMS = {
+    "n_estimators": 400,
+    "learning_rate": 0.03,
+    "num_leaves": 31,
+    "min_child_samples": 40,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 1.0,
+    "random_state": 42,
+    "deterministic": True,
+    "verbose": -1,
+}
 
 
 class LagBenchmark:
-    """Forecast = price at the same local hour `lag_days` days before the target day."""
+    """Forecast = price at the same local hour `lag_days` days before the target day.
+
+    A point forecast: as a quantile forecast it only has the median column.
+    """
 
     def __init__(self, name: str, lag_days: int):
         self.name = name
@@ -22,6 +46,9 @@ class LagBenchmark:
         values = values_days_ago(prices, index, self.lag_days)
         return pd.Series(values, index=index, name=self.name)
 
+    def predict_quantiles(self, prices: pd.Series, target_date: str) -> pd.DataFrame:
+        return self.predict(prices, target_date).to_frame(0.5)
+
 
 def naive() -> LagBenchmark:
     """Price of the previous day, same hour."""
@@ -31,3 +58,88 @@ def naive() -> LagBenchmark:
 def seasonal_naive() -> LagBenchmark:
     """Price of the same weekday one week earlier, same hour."""
     return LagBenchmark("seasonal_naive", 7)
+
+
+class HistoricalErrorQuantiles:
+    """Probabilistic benchmark: a lag benchmark plus quantiles of its own recent errors.
+
+    For every local hour, the errors (actual - forecast) of the last `window_days` days are
+    collected; their quantiles are added to the point forecast. The width of the interval
+    depends on the hour but not on the weather or other conditions of the target day.
+    """
+
+    def __init__(
+        self,
+        base: LagBenchmark,
+        window_days: int = 90,
+        quantiles: tuple = QUANTILES,
+        min_errors: int = 30,
+    ):
+        self.base = base
+        self.name = f"{base.name}_q"
+        self.window_days = window_days
+        self.quantiles = quantiles
+        self.min_errors = min_errors
+
+    def predict_quantiles(self, prices: pd.Series, target_date: str) -> pd.DataFrame:
+        index = day_hours(target_date)
+        point = values_days_ago(prices, index, self.base.lag_days)
+
+        # errors of the base forecast on the days before the target day
+        first_day = pd.Timestamp(target_date) - pd.Timedelta(days=self.window_days)
+        window = pd.date_range(
+            day_hours(first_day.strftime("%Y-%m-%d"))[0], index[0], freq="h", inclusive="left"
+        )
+        actual = prices.reindex(window).to_numpy()
+        errors = pd.Series(
+            actual - values_days_ago(prices, window, self.base.lag_days), index=window
+        )
+
+        hour = errors.index.tz_convert(LOCAL_TZ).hour
+        by_hour = errors.groupby(hour).quantile(list(self.quantiles)).unstack()
+        enough = errors.notna().groupby(hour).sum() >= self.min_errors
+        by_hour = by_hour.where(enough, np.nan)
+
+        shift = by_hour.reindex(index.tz_convert(LOCAL_TZ).hour).to_numpy()
+        return pd.DataFrame(point[:, None] + shift, index=index, columns=list(self.quantiles))
+
+    def predict(self, prices: pd.Series, target_date: str) -> pd.Series:
+        return self.predict_quantiles(prices, target_date)[0.5].rename(self.name)
+
+
+class QuantileLightGBM:
+    """One LightGBM model per quantile (pinball loss), with the hour as a feature.
+
+    Needs the day-ahead forecasts (`fundamentals`) next to the prices. Quantiles are sorted so
+    they never cross. Hours with a missing input get no forecast (NaN).
+    """
+
+    name = "lightgbm_q"
+
+    def __init__(self, fundamentals: pd.DataFrame, quantiles: tuple = QUANTILES, params=None):
+        self.fundamentals = fundamentals
+        self.quantiles = quantiles
+        self.params = {**DEFAULT_LGBM_PARAMS, **(params or {})}
+        self.models = {}
+
+    def fit(self, prices: pd.Series, start: str, end: str) -> "QuantileLightGBM":
+        """Train on all hours of the local days from `start` to `end` (inclusive)."""
+        dataset = make_dataset(prices, self.fundamentals, start, end)
+        features, label = dataset[FEATURE_COLUMNS], dataset["price"]
+        self.models = {
+            tau: LGBMRegressor(objective="quantile", alpha=tau, **self.params).fit(features, label)
+            for tau in self.quantiles
+        }
+        return self
+
+    def predict_quantiles(self, prices: pd.Series, target_date: str) -> pd.DataFrame:
+        if not self.models:
+            raise RuntimeError("fit the model before predicting")
+        features = build_features(prices, self.fundamentals, target_date)
+        raw = np.column_stack([self.models[tau].predict(features) for tau in self.quantiles])
+        raw = np.sort(raw, axis=1)
+        raw[features.isna().any(axis=1).to_numpy()] = np.nan
+        return pd.DataFrame(raw, index=features.index, columns=list(self.quantiles))
+
+    def predict(self, prices: pd.Series, target_date: str) -> pd.Series:
+        return self.predict_quantiles(prices, target_date)[0.5].rename(self.name)
