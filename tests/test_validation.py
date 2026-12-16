@@ -5,7 +5,14 @@ import pytest
 from dayahead.config import LOCAL_TZ
 from dayahead.data import day_hours
 from dayahead.models import HistoricalErrorQuantiles, naive, seasonal_naive
-from dayahead.validation import run_backtest, run_quantile_backtest, score, score_quantiles
+from dayahead.validation import (
+    forecasts_to_frame,
+    frame_to_forecasts,
+    run_backtest,
+    run_quantile_backtest,
+    score,
+    score_quantiles,
+)
 
 
 def make_prices(start: str, end: str) -> pd.Series:
@@ -122,3 +129,18 @@ def test_score_quantiles_by_hand():
     assert table.loc["model", "cover90"] == pytest.approx(1.0)
     assert table.loc["model", "width90"] == pytest.approx(24.0)
     assert pd.isna(table.loc["naive", "pinball"])        # a median-only forecast has no intervals
+
+
+def test_backtest_results_survive_saving_and_loading(tmp_path):
+    prices = make_prices("2026-06-01", "2026-09-30 23:00")
+    models = [naive(), HistoricalErrorQuantiles(naive(), min_errors=10)]
+    actual, forecasts = run_quantile_backtest(prices, models, "2026-09-03", "2026-09-05")
+
+    path = tmp_path / "results.parquet"
+    forecasts_to_frame(actual, forecasts).to_parquet(path)
+    actual_back, forecasts_back = frame_to_forecasts(pd.read_parquet(path))
+
+    pd.testing.assert_series_equal(actual, actual_back, check_freq=False, check_names=False)
+    assert list(forecasts_back) == list(forecasts)
+    for name in forecasts:
+        pd.testing.assert_frame_equal(forecasts[name], forecasts_back[name], check_freq=False)

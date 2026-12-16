@@ -192,3 +192,19 @@ def test_lightgbm_must_be_fitted_before_predicting():
     prices, fundamentals = lightgbm_data()
     with pytest.raises(RuntimeError):
         QuantileLightGBM(fundamentals).predict_quantiles(prices, "2026-09-10")
+
+
+def test_lightgbm_save_and_load_give_the_same_forecasts(tmp_path):
+    prices, fundamentals = lightgbm_data()
+    model = QuantileLightGBM(fundamentals, params=SMALL_MODEL).fit(
+        prices, "2026-04-10", "2026-08-31"
+    )
+    model.save(tmp_path / "model")
+    restored = QuantileLightGBM.load(tmp_path / "model", fundamentals)
+
+    known = known_before(prices, "2026-09-10")
+    pd.testing.assert_frame_equal(
+        model.predict_quantiles(known, "2026-09-10"),
+        restored.predict_quantiles(known, "2026-09-10"),
+    )
+    assert restored.describe()["quantiles"] == list(QUANTILES)

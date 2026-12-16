@@ -1,0 +1,39 @@
+# Model versions
+
+Every model version of the project is saved here as a separate folder and is never overwritten,
+so the evolution of the models stays visible and every result can be reproduced.
+
+## What is stored where
+
+| Place | In git | Content |
+|---|---|---|
+| `experiments/<version>/config.json` | yes | what the version is: training and validation periods, features, hyperparameters, git commit, date |
+| `experiments/<version>/score.csv` | yes | scores of all models of the run (benchmarks included) on the validation year |
+| `experiments/<version>/notes.md` | yes | what changed, the hypothesis, the conclusions (written by hand) |
+| `experiments/registry.csv` | yes | one line per version with the key metrics |
+| `local_data/experiments/<version>/forecasts.parquet` | no | the saved forecasts of every model |
+| `local_data/experiments/<version>/models/` | no | the trained model files (one per quantile) |
+
+## Adding a version
+
+1. Commit the code change (so that the saved result points at a clean commit, not `+dirty`).
+2. Run `python scripts/run_quantile_backtest.py v02_<short_name> "what changed"`.
+   A name can only be used once; the script refuses to overwrite a saved version.
+3. Fill in `notes.md` of the new folder: what changed, why, what the numbers say.
+4. Commit the new folder and `registry.csv`, and tag the code: `git tag model-v02`.
+5. Open `notebooks/04_model_evolution.ipynb` to compare all versions.
+
+## Rules
+
+- One change per version, so that every improvement or loss has one visible cause.
+- Every version is scored on the same period (the validation year 2024) against the same benchmarks.
+- The final test year 2025 is not used for choosing between versions.
+- A version that turned out worse is kept too, with a note why: it is part of the history.
+
+## Versions
+
+See `registry.csv` (or the notebook) for the metrics. Short log:
+
+| Version | What it is |
+|---|---|
+| `v01_baseline` | first quantile LightGBM: 22 features, default hyperparameters, raw prices, trained once on 2019-2023 |

@@ -6,9 +6,12 @@ quantile level (0.5 = median). `prices` is the hourly price history (UTC index) 
 time. Every model also has `predict(...)`, the median as a Series.
 """
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
-from lightgbm import LGBMRegressor
+from lightgbm import Booster, LGBMRegressor
 
 from dayahead.config import LOCAL_TZ
 from dayahead.data import day_hours, values_days_ago
@@ -143,3 +146,33 @@ class QuantileLightGBM:
 
     def predict(self, prices: pd.Series, target_date: str) -> pd.Series:
         return self.predict_quantiles(prices, target_date)[0.5].rename(self.name)
+
+    def describe(self) -> dict:
+        """Everything that defines this model version, for the experiment log."""
+        return {
+            "model": self.name,
+            "quantiles": list(self.quantiles),
+            "params": self.params,
+            "features": FEATURE_COLUMNS,
+        }
+
+    def save(self, directory) -> None:
+        """Write one LightGBM file per quantile and a small meta file."""
+        directory = Path(directory)
+        directory.mkdir(parents=True, exist_ok=True)
+        for tau, model in self.models.items():
+            booster = getattr(model, "booster_", model)
+            booster.save_model(str(directory / f"q{round(tau * 100):02d}.txt"))
+        (directory / "meta.json").write_text(json.dumps(self.describe(), indent=2))
+
+    @classmethod
+    def load(cls, directory, fundamentals: pd.DataFrame) -> "QuantileLightGBM":
+        """Restore a saved model; it gives the same forecasts as the original."""
+        directory = Path(directory)
+        meta = json.loads((directory / "meta.json").read_text())
+        model = cls(fundamentals, quantiles=tuple(meta["quantiles"]), params=meta["params"])
+        model.models = {
+            tau: Booster(model_file=str(directory / f"q{round(tau * 100):02d}.txt"))
+            for tau in model.quantiles
+        }
+        return model

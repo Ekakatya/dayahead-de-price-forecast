@@ -15,3 +15,7 @@ PRICES_PATH = LOCAL_DATA_DIR / "prices_hourly.parquet"       # hourly version fo
 RAW_LOAD_PATH = LOCAL_DATA_DIR / "load_forecast_raw.parquet"
 RAW_WIND_SOLAR_PATH = LOCAL_DATA_DIR / "wind_solar_forecast_raw.parquet"
 FUNDAMENTALS_PATH = LOCAL_DATA_DIR / "fundamentals_hourly.parquet"   # load + wind + solar, hourly
+
+# saved model versions
+EXPERIMENTS_DIR = ROOT / "experiments"                    # small files, in git
+LOCAL_EXPERIMENTS_DIR = LOCAL_DATA_DIR / "experiments"    # forecasts and model files, not in git

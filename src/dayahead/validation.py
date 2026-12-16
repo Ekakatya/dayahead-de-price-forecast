@@ -94,3 +94,25 @@ def score_quantiles(actual: pd.Series, forecasts: dict, reference: str = "naive"
                 row[f"width{level}"] = metrics.interval_width(quantiles[low], quantiles[high])
         table[name] = row
     return pd.DataFrame(table).T
+
+
+def forecasts_to_frame(actual: pd.Series, forecasts: dict) -> pd.DataFrame:
+    """Flatten backtest results into one table that can be saved as parquet.
+
+    Columns: 'actual' and '<model>__<quantile level>', for example 'lightgbm_q__0.05'.
+    """
+    frame = actual.rename("actual").to_frame()
+    for name, quantiles in forecasts.items():
+        for level in quantiles.columns:
+            frame[f"{name}__{level}"] = quantiles[level]
+    return frame
+
+
+def frame_to_forecasts(frame: pd.DataFrame) -> tuple[pd.Series, dict]:
+    """Inverse of `forecasts_to_frame`: returns the actual prices and {model: quantile table}."""
+    levels_by_model: dict = {}
+    for column in frame.columns.drop("actual"):
+        name, level = column.rsplit("__", 1)
+        levels_by_model.setdefault(name, {})[float(level)] = frame[column]
+    forecasts = {name: pd.DataFrame(levels) for name, levels in levels_by_model.items()}
+    return frame["actual"], forecasts
