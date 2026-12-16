@@ -82,6 +82,11 @@ Uses a fake ENTSO-E client: no network, no token, no real waiting between retrie
 | `test_lightgbm_gives_no_forecast_for_hours_with_missing_inputs` | a missing input gives NaN for the whole forecast of that hour |
 | `test_lightgbm_must_be_fitted_before_predicting` | predicting with an untrained model raises an error |
 | `test_lightgbm_save_and_load_give_the_same_forecasts` | a saved and reloaded quantile model gives exactly the same forecasts |
+| `test_calibration_shifts_each_quantile_by_the_recent_misses` | each quantile moves by the matching quantile of the recent misses (misses with a known distribution give known shifts) |
+| `test_calibration_returns_the_base_forecast_without_enough_out_of_sample_days` | with too few out-of-sample days the base forecast is returned unchanged |
+| `test_calibration_ignores_the_target_day_and_later` | no leakage: changing prices from the target day on changes nothing (a short window makes the test sensitive) |
+| `test_calibration_repairs_intervals_that_are_too_narrow_after_a_regime_change` | after a change in noise and level the calibrated 90% interval covers clearly more than the base model's |
+| `test_calibration_can_be_saved_and_loaded` | a saved and reloaded calibrated model gives the same forecasts |
 
 ### `test_features.py`: features and training table (`features.py`)
 

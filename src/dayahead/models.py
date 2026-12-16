@@ -176,3 +176,88 @@ class QuantileLightGBM:
             for tau in model.quantiles
         }
         return model
+
+
+class RollingCalibration:
+    """Recalibrates a quantile model on its own recent misses (asymmetric conformalized quantile
+    regression).
+
+    For every quantile level the forecast is shifted by that quantile of the model's recent errors
+    (actual - forecast), pooled over all hours of the last `window_days` days. If the model was
+    too low, its quantile moves up; if too high, down; so each level ends up with its promised
+    share of prices below it. Only days from `out_of_sample_from` on are used, because the base
+    model must not have seen them in training. With fewer than `min_days` such days the base
+    forecast is returned unchanged. A calibrator belongs to one price history: it remembers the
+    base forecasts of past days.
+    """
+
+    def __init__(
+        self,
+        base: QuantileLightGBM,
+        out_of_sample_from: str,
+        window_days: int = 90,
+        min_days: int = 30,
+    ):
+        self.base = base
+        self.name = f"{base.name}_cal"
+        self.out_of_sample_from = pd.Timestamp(out_of_sample_from)
+        self.window_days = window_days
+        self.min_days = min_days
+        self._cache = {}
+
+    def _base_forecast(self, prices: pd.Series, day: str) -> pd.DataFrame:
+        """Forecast of the base model for `day`, made with the prices known before that day."""
+        if day not in self._cache:
+            known = prices.iloc[: prices.index.searchsorted(day_hours(day)[0])]
+            self._cache[day] = self.base.predict_quantiles(known, day)
+        return self._cache[day]
+
+    def predict_quantiles(self, prices: pd.Series, target_date: str) -> pd.DataFrame:
+        forecast = self._base_forecast(prices, target_date)
+        target = pd.Timestamp(target_date)
+        first = max(target - pd.Timedelta(days=self.window_days), self.out_of_sample_from)
+
+        misses = []
+        for day in pd.date_range(first, target - pd.Timedelta(days=1)).strftime("%Y-%m-%d"):
+            base = self._base_forecast(prices, day)
+            misses.append(base.rsub(prices.reindex(base.index), axis=0))   # actual - forecast
+        if not misses:
+            return forecast
+        misses = pd.concat(misses).dropna()
+        if misses.index.tz_convert(LOCAL_TZ).normalize().nunique() < self.min_days:
+            return forecast
+
+        shifts = np.array([misses[tau].quantile(tau) for tau in forecast.columns])
+        adjusted = np.sort(forecast.to_numpy() + shifts, axis=1)     # keep quantiles in order
+        return pd.DataFrame(adjusted, index=forecast.index, columns=forecast.columns)
+
+    def predict(self, prices: pd.Series, target_date: str) -> pd.Series:
+        return self.predict_quantiles(prices, target_date)[0.5].rename(self.name)
+
+    def describe(self) -> dict:
+        return {
+            "model": self.name,
+            "base": self.base.describe(),
+            "out_of_sample_from": str(self.out_of_sample_from.date()),
+            "window_days": self.window_days,
+            "min_days": self.min_days,
+        }
+
+    def save(self, directory) -> None:
+        """Save the base model and the calibration settings."""
+        directory = Path(directory)
+        directory.mkdir(parents=True, exist_ok=True)
+        self.base.save(directory / "base")
+        (directory / "meta.json").write_text(json.dumps(self.describe(), indent=2))
+
+    @classmethod
+    def load(cls, directory, fundamentals: pd.DataFrame) -> "RollingCalibration":
+        directory = Path(directory)
+        meta = json.loads((directory / "meta.json").read_text())
+        base = QuantileLightGBM.load(directory / "base", fundamentals)
+        return cls(
+            base,
+            out_of_sample_from=meta["out_of_sample_from"],
+            window_days=meta["window_days"],
+            min_days=meta["min_days"],
+        )

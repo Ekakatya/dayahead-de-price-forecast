@@ -8,6 +8,7 @@ from dayahead.models import (
     QUANTILES,
     HistoricalErrorQuantiles,
     QuantileLightGBM,
+    RollingCalibration,
     naive,
     seasonal_naive,
 )
@@ -208,3 +209,103 @@ def test_lightgbm_save_and_load_give_the_same_forecasts(tmp_path):
         restored.predict_quantiles(known, "2026-09-10"),
     )
     assert restored.describe()["quantiles"] == list(QUANTILES)
+
+
+# --- rolling calibration ---
+
+
+class ConstantQuantiles:
+    """A stand-in model that always forecasts the same value for every quantile."""
+
+    name = "constant_q"
+
+    def __init__(self, value: float = 100.0):
+        self.value = value
+
+    def predict_quantiles(self, prices, target_date):
+        return pd.DataFrame(self.value, index=day_hours(target_date), columns=list(QUANTILES))
+
+
+def cyclic_misses_prices() -> pd.Series:
+    """Price = 100 + a miss that cycles through -20, -10, 0, 10, 20 from day to day."""
+    idx = pd.date_range("2026-05-01", "2026-09-30 23:00", freq="h", tz=LOCAL_TZ).tz_convert("UTC")
+    local = idx.tz_convert(LOCAL_TZ).normalize().tz_localize(None)
+    day = np.asarray((local - pd.Timestamp("2026-05-01")).days)
+    return pd.Series(100.0 + np.array([-20, -10, 0, 10, 20])[day % 5], index=idx)
+
+
+def test_calibration_shifts_each_quantile_by_the_recent_misses():
+    prices = cyclic_misses_prices()
+    model = RollingCalibration(ConstantQuantiles(), out_of_sample_from="2026-05-01")
+    forecast = model.predict_quantiles(prices, "2026-09-20")
+
+    # the last 90 days hold 18 cycles, so the quantiles of the misses are known by hand
+    expected = [-20, -20, -10, 0, 10, 20, 20]
+    assert list(forecast.columns) == list(QUANTILES)
+    assert len(forecast) == 24
+    assert list(forecast.iloc[0] - 100.0) == expected
+
+
+def test_calibration_returns_the_base_forecast_without_enough_out_of_sample_days():
+    prices = cyclic_misses_prices()
+    model = RollingCalibration(ConstantQuantiles(), out_of_sample_from="2026-09-10")   # 10 days
+    forecast = model.predict_quantiles(prices, "2026-09-20")
+    base_forecast = ConstantQuantiles().predict_quantiles(prices, "2026-09-20")
+    pd.testing.assert_frame_equal(forecast, base_forecast)
+
+
+def test_calibration_ignores_the_target_day_and_later():
+    prices = cyclic_misses_prices()
+    tampered = prices.copy()
+    tampered[tampered.index >= day_hours("2026-09-20")[0]] += 1000.0
+    # a short window, so that one leaked day would visibly move the quantiles
+    def calibrated(history):
+        model = RollingCalibration(
+            ConstantQuantiles(), out_of_sample_from="2026-05-01", window_days=10, min_days=5
+        )
+        return model.predict_quantiles(history, "2026-09-20")
+
+    pd.testing.assert_frame_equal(calibrated(prices), calibrated(tampered))
+
+
+def test_calibration_repairs_intervals_that_are_too_narrow_after_a_regime_change():
+    prices, fundamentals = lightgbm_data()
+    rng = np.random.default_rng(5)
+    changed = prices.copy()
+    late = changed.index >= day_hours("2026-09-01")[0]
+    changed[late] += rng.normal(0, 10, late.sum()) + 15      # more noise and a higher level
+
+    base = QuantileLightGBM(fundamentals, params=SMALL_MODEL).fit(
+        prices, "2026-04-10", "2026-08-31"
+    )
+    calibrated = RollingCalibration(
+        base, out_of_sample_from="2026-09-01", window_days=14, min_days=7
+    )
+
+    def coverage_90(model):
+        shares = []
+        for day in pd.date_range("2026-09-10", "2026-09-29").strftime("%Y-%m-%d"):
+            quantiles = model.predict_quantiles(known_before(changed, day), day)
+            actual = changed.reindex(quantiles.index)
+            shares.append(((actual >= quantiles[0.05]) & (actual <= quantiles[0.95])).mean())
+        return np.mean(shares)
+
+    assert coverage_90(calibrated) > coverage_90(base) + 0.05
+    assert coverage_90(calibrated) > 0.8
+
+
+def test_calibration_can_be_saved_and_loaded(tmp_path):
+    prices, fundamentals = lightgbm_data()
+    base = QuantileLightGBM(fundamentals, params=SMALL_MODEL).fit(
+        prices, "2026-04-10", "2026-08-31"
+    )
+    model = RollingCalibration(base, out_of_sample_from="2026-09-01", window_days=10, min_days=5)
+    model.save(tmp_path / "model")
+    restored = RollingCalibration.load(tmp_path / "model", fundamentals)
+
+    known = known_before(prices, "2026-09-20")
+    pd.testing.assert_frame_equal(
+        model.predict_quantiles(known, "2026-09-20"),
+        restored.predict_quantiles(known, "2026-09-20"),
+    )
+    assert restored.describe()["window_days"] == 10
