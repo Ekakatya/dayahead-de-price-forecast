@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -6,6 +8,7 @@ from dayahead.config import LOCAL_TZ
 from dayahead.data import day_hours
 from dayahead.models import (
     QUANTILES,
+    AsinhTransform,
     HistoricalErrorQuantiles,
     QuantileLightGBM,
     RollingCalibration,
@@ -309,3 +312,83 @@ def test_calibration_can_be_saved_and_loaded(tmp_path):
         restored.predict_quantiles(known, "2026-09-20"),
     )
     assert restored.describe()["window_days"] == 10
+
+
+# --- asinh target transformation ---
+
+
+def test_asinh_transform_by_hand():
+    transform = AsinhTransform(a=50.0, b=20.0)
+    assert transform.forward(50.0) == 0.0                           # the median maps to zero
+    one_step = 50.0 + 20.0 * np.sinh(1.0)                           # = 73.504...
+    assert transform.forward(one_step) == pytest.approx(1.0)
+    assert transform.inverse(1.0) == pytest.approx(one_step)
+
+
+def test_asinh_transform_is_monotone_invertible_and_compresses_spikes():
+    transform = AsinhTransform(a=50.0, b=20.0)
+    prices = np.array([-500.0, -20.0, 0.0, 50.0, 120.0, 400.0, 936.0])
+    z = transform.forward(prices)
+    assert (np.diff(z) > 0).all()                                    # order is preserved
+    np.testing.assert_allclose(transform.inverse(z), prices, atol=1e-9)   # and it can be undone
+    # a rise from 400 to 936 EUR/MWh counts for much less than the rise from 50 to 120
+    assert z[-1] - z[-2] < z[4] - z[3]
+
+
+def test_asinh_transform_is_fitted_on_median_and_mad_of_the_prices():
+    # median 30; absolute deviations 20, 10, 0, 10, 70
+    transform = AsinhTransform.fit([10, 20, 30, 40, 100])
+    assert transform.a == 30.0
+    assert transform.b == 10.0                                       # median absolute deviation
+
+
+def test_lightgbm_with_asinh_target_forecasts_in_prices_and_beats_naive():
+    prices, fundamentals = lightgbm_data()
+    model = QuantileLightGBM(fundamentals, params=SMALL_MODEL, target_transform="asinh").fit(
+        prices, "2026-04-10", "2026-08-31"
+    )
+    model_errors, naive_errors = [], []
+    for day in pd.date_range("2026-09-05", "2026-09-25").strftime("%Y-%m-%d"):
+        known = known_before(prices, day)
+        quantiles = model.predict_quantiles(known, day)
+        actual = prices.reindex(quantiles.index)
+        assert (np.diff(quantiles.to_numpy(), axis=1) >= 0).all()
+        model_errors.append((quantiles[0.5] - actual).abs().mean())
+        naive_errors.append((naive().predict(known, day) - actual).abs().mean())
+    assert np.mean(model_errors) < 0.5 * np.mean(naive_errors)       # the scale is EUR/MWh again
+
+
+def test_asinh_model_can_be_saved_and_loaded(tmp_path):
+    prices, fundamentals = lightgbm_data()
+    model = QuantileLightGBM(fundamentals, params=SMALL_MODEL, target_transform="asinh").fit(
+        prices, "2026-04-10", "2026-08-31"
+    )
+    model.save(tmp_path / "model")
+    restored = QuantileLightGBM.load(tmp_path / "model", fundamentals)
+
+    known = known_before(prices, "2026-09-10")
+    pd.testing.assert_frame_equal(
+        model.predict_quantiles(known, "2026-09-10"),
+        restored.predict_quantiles(known, "2026-09-10"),
+    )
+    assert restored.describe()["target_transform"]["name"] == "asinh"
+
+
+def test_models_saved_before_the_transformation_existed_still_load(tmp_path):
+    prices, fundamentals = lightgbm_data()
+    model = QuantileLightGBM(fundamentals, params=SMALL_MODEL).fit(
+        prices, "2026-04-10", "2026-08-31"
+    )
+    model.save(tmp_path / "model")
+    meta_path = tmp_path / "model" / "meta.json"
+    meta = json.loads(meta_path.read_text())
+    del meta["target_transform"]                    # the way v01 and v02 were saved
+    meta_path.write_text(json.dumps(meta))
+
+    restored = QuantileLightGBM.load(tmp_path / "model", fundamentals)
+    known = known_before(prices, "2026-09-10")
+    pd.testing.assert_frame_equal(
+        model.predict_quantiles(known, "2026-09-10"),
+        restored.predict_quantiles(known, "2026-09-10"),
+    )
+    assert restored.describe()["target_transform"] is None

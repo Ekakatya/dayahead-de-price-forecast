@@ -14,7 +14,14 @@ import sys
 
 import pandas as pd
 
-from dayahead.config import EXPERIMENTS_DIR, FUNDAMENTALS_PATH, LOCAL_EXPERIMENTS_DIR, PRICES_PATH
+from dayahead.config import (
+    CALIBRATION_MIN_DAYS,
+    CALIBRATION_WINDOW_DAYS,
+    EXPERIMENTS_DIR,
+    FUNDAMENTALS_PATH,
+    LOCAL_EXPERIMENTS_DIR,
+    PRICES_PATH,
+)
 from dayahead.experiments import save_experiment
 from dayahead.models import (
     HistoricalErrorQuantiles,
@@ -24,9 +31,6 @@ from dayahead.models import (
     seasonal_naive,
 )
 from dayahead.validation import run_quantile_backtest, score_quantiles
-
-WINDOW_DAYS = 90      # recent days whose misses are used
-MIN_DAYS = 30         # until this many out-of-sample days exist, the base forecast is used as it is
 
 parser = argparse.ArgumentParser(description="Calibrate a saved model version and save the result.")
 parser.add_argument("version", help="name of the new version, e.g. v02_conformal")
@@ -49,7 +53,10 @@ fundamentals = pd.read_parquet(FUNDAMENTALS_PATH)
 
 base = QuantileLightGBM.load(base_models, fundamentals)
 calibrated = RollingCalibration(
-    base, out_of_sample_from=validation[0], window_days=WINDOW_DAYS, min_days=MIN_DAYS
+    base,
+    out_of_sample_from=validation[0],
+    window_days=CALIBRATION_WINDOW_DAYS,
+    min_days=CALIBRATION_MIN_DAYS,
 )
 
 models = [

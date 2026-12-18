@@ -110,27 +110,73 @@ class HistoricalErrorQuantiles:
         return self.predict_quantiles(prices, target_date)[0.5].rename(self.name)
 
 
+class AsinhTransform:
+    """z = asinh((price - a) / b): a variance-stabilising transformation for electricity prices.
+
+    `a` is the median and `b` the median absolute deviation of the training prices. Large positive
+    and negative values are compressed, so rare spikes weigh less in the training. The
+    transformation is monotone, so a quantile of z maps back to exactly the same quantile of the
+    price.
+    """
+
+    name = "asinh"
+
+    def __init__(self, a: float = 0.0, b: float = 1.0):
+        self.a = a
+        self.b = b
+
+    @classmethod
+    def fit(cls, prices) -> "AsinhTransform":
+        values = np.asarray(prices, dtype=float)
+        a = float(np.median(values))
+        b = float(np.median(np.abs(values - a)))
+        return cls(a, b if b > 0 else 1.0)
+
+    def forward(self, prices):
+        return np.arcsinh((np.asarray(prices, dtype=float) - self.a) / self.b)
+
+    def inverse(self, z):
+        return self.a + self.b * np.sinh(np.asarray(z, dtype=float))
+
+    def describe(self) -> dict:
+        return {"name": self.name, "a": self.a, "b": self.b}
+
+
 class QuantileLightGBM:
     """One LightGBM model per quantile (pinball loss), with the hour as a feature.
 
     Needs the day-ahead forecasts (`fundamentals`) next to the prices. Quantiles are sorted so
-    they never cross. Hours with a missing input get no forecast (NaN).
+    they never cross. Hours with a missing input get no forecast (NaN). With
+    `target_transform="asinh"` the model is trained on transformed prices and its forecasts are
+    converted back, so they are always in EUR/MWh.
     """
 
     name = "lightgbm_q"
 
-    def __init__(self, fundamentals: pd.DataFrame, quantiles: tuple = QUANTILES, params=None):
+    def __init__(
+        self,
+        fundamentals: pd.DataFrame,
+        quantiles: tuple = QUANTILES,
+        params=None,
+        target_transform: str | None = None,
+    ):
         self.fundamentals = fundamentals
         self.quantiles = quantiles
         self.params = {**DEFAULT_LGBM_PARAMS, **(params or {})}
+        self.target_transform = target_transform
+        self.transform = None
         self.models = {}
 
     def fit(self, prices: pd.Series, start: str, end: str) -> "QuantileLightGBM":
         """Train on all hours of the local days from `start` to `end` (inclusive)."""
         dataset = make_dataset(prices, self.fundamentals, start, end)
         features, label = dataset[FEATURE_COLUMNS], dataset["price"]
+        target = label
+        if self.target_transform == "asinh":
+            self.transform = AsinhTransform.fit(label)
+            target = self.transform.forward(label)
         self.models = {
-            tau: LGBMRegressor(objective="quantile", alpha=tau, **self.params).fit(features, label)
+            tau: LGBMRegressor(objective="quantile", alpha=tau, **self.params).fit(features, target)
             for tau in self.quantiles
         }
         return self
@@ -140,6 +186,8 @@ class QuantileLightGBM:
             raise RuntimeError("fit the model before predicting")
         features = build_features(prices, self.fundamentals, target_date)
         raw = np.column_stack([self.models[tau].predict(features) for tau in self.quantiles])
+        if self.transform is not None:
+            raw = self.transform.inverse(raw)          # back to EUR/MWh
         raw = np.sort(raw, axis=1)
         raw[features.isna().any(axis=1).to_numpy()] = np.nan
         return pd.DataFrame(raw, index=features.index, columns=list(self.quantiles))
@@ -149,11 +197,16 @@ class QuantileLightGBM:
 
     def describe(self) -> dict:
         """Everything that defines this model version, for the experiment log."""
+        if self.transform is not None:
+            transform = self.transform.describe()
+        else:
+            transform = {"name": self.target_transform} if self.target_transform else None
         return {
             "model": self.name,
             "quantiles": list(self.quantiles),
             "params": self.params,
             "features": FEATURE_COLUMNS,
+            "target_transform": transform,
         }
 
     def save(self, directory) -> None:
@@ -170,7 +223,15 @@ class QuantileLightGBM:
         """Restore a saved model; it gives the same forecasts as the original."""
         directory = Path(directory)
         meta = json.loads((directory / "meta.json").read_text())
-        model = cls(fundamentals, quantiles=tuple(meta["quantiles"]), params=meta["params"])
+        transform = meta.get("target_transform")        # absent in versions saved before v03
+        model = cls(
+            fundamentals,
+            quantiles=tuple(meta["quantiles"]),
+            params=meta["params"],
+            target_transform=transform["name"] if transform else None,
+        )
+        if transform and transform["name"] == "asinh":
+            model.transform = AsinhTransform(transform["a"], transform["b"])
         model.models = {
             tau: Booster(model_file=str(directory / f"q{round(tau * 100):02d}.txt"))
             for tau in model.quantiles

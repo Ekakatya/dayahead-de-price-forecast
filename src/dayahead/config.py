@@ -19,3 +19,7 @@ FUNDAMENTALS_PATH = LOCAL_DATA_DIR / "fundamentals_hourly.parquet"   # load + wi
 # saved model versions
 EXPERIMENTS_DIR = ROOT / "experiments"                    # small files, in git
 LOCAL_EXPERIMENTS_DIR = LOCAL_DATA_DIR / "experiments"    # forecasts and model files, not in git
+
+# rolling calibration of the quantiles
+CALIBRATION_WINDOW_DAYS = 90    # recent days whose misses are used
+CALIBRATION_MIN_DAYS = 30       # until this many out-of-sample days exist, no calibration
