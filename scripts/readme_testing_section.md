@@ -87,6 +87,12 @@ Uses a fake ENTSO-E client: no network, no token, no real waiting between retrie
 | `test_calibration_ignores_the_target_day_and_later` | no leakage: changing prices from the target day on changes nothing (a short window makes the test sensitive) |
 | `test_calibration_repairs_intervals_that_are_too_narrow_after_a_regime_change` | after a change in noise and level the calibrated 90% interval covers clearly more than the base model's |
 | `test_calibration_can_be_saved_and_loaded` | a saved and reloaded calibrated model gives the same forecasts |
+| `test_asinh_transform_by_hand` | the median maps to zero and one scaled step maps to exactly 1 (and back) |
+| `test_asinh_transform_is_monotone_invertible_and_compresses_spikes` | order is preserved, the transformation can be undone, and a rise among spike prices counts for less than the same-sized rise among ordinary prices |
+| `test_asinh_transform_is_fitted_on_median_and_mad_of_the_prices` | the centre is the median and the scale the median absolute deviation of the training prices |
+| `test_lightgbm_with_asinh_target_forecasts_in_prices_and_beats_naive` | a model trained on transformed prices still forecasts in EUR/MWh, with ordered quantiles, and is far more accurate than naive |
+| `test_asinh_model_can_be_saved_and_loaded` | a saved and reloaded asinh model (with its transformation parameters) gives the same forecasts |
+| `test_models_saved_before_the_transformation_existed_still_load` | versions saved before v03 (no transformation entry) still load and forecast as before |
 
 ### `test_features.py`: features and training table (`features.py`)
 

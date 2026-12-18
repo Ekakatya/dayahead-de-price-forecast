@@ -38,3 +38,4 @@ See `registry.csv` (or the notebook) for the metrics. Short log:
 |---|---|
 | `v01_baseline` | first quantile LightGBM: 22 features, default hyperparameters, raw prices, trained once on 2019-2023 |
 | `v02_conformal` | v01 model (not retrained) plus rolling recalibration of every quantile on its own misses of the last 90 days (asymmetric conformalized quantile regression, 30-day warm-up) |
+| `v03_asinh` | LightGBM trained on asinh-transformed prices (median and MAD of the training prices), evaluated together with the same rolling calibration as v02 |
