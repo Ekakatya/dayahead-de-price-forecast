@@ -18,6 +18,8 @@ from dayahead.data import day_hours, values_days_ago
 PRICE_LAGS = (1, 2, 3, 7)      # same local hour, this many days before the target day
 MEAN_WINDOW_DAYS = 7           # same-hour mean over the last 7 days
 
+MIN_WINDOW_SHARE = 0.5         # a window median needs at least half of its hours (or days)
+
 FEATURE_COLUMNS = [
     # price history
     "price_lag_1d",
@@ -47,16 +49,47 @@ FEATURE_COLUMNS = [
 ]
 
 
+# Robust price history (from v04): medians ignore a single spike day, so the model can tell a
+# one-day spike from a lasting high-price period. Not part of the base set of v01-v03.
+ROBUST_FEATURE_COLUMNS = [
+    "price_median_7d",             # median of all hours of the last 7 days
+    "price_median_30d",            # median of all hours of the last 30 days
+    "price_same_hour_median_7d",   # median of this hour over the last 7 days
+    "price_excess_1d",             # mean of yesterday minus the 7-day median
+]
+ALL_FEATURE_COLUMNS = FEATURE_COLUMNS + ROBUST_FEATURE_COLUMNS
+
+
 @cache
 def _german_holidays(year: int) -> frozenset:
     """Public holidays valid in all of Germany (regional holidays are ignored)."""
     return frozenset(holidays.Germany(years=year))
 
 
+def _window_median(prices: pd.Series, target_date: str, days: int) -> float:
+    """Median of all hourly prices of the `days` local days before the target day.
+
+    NaN if less than half of the hours of the window are known (never a guess from few values).
+    """
+    first_day = pd.Timestamp(target_date) - pd.Timedelta(days=days)
+    window = pd.date_range(
+        day_hours(first_day.strftime("%Y-%m-%d"))[0],
+        day_hours(target_date)[0],
+        freq="h",
+        inclusive="left",
+    )
+    values = prices.reindex(window).dropna()
+    if len(values) < MIN_WINDOW_SHARE * len(window):
+        return np.nan
+    return float(values.median())
+
+
 def build_features(
     prices: pd.Series, fundamentals: pd.DataFrame, target_date: str
 ) -> pd.DataFrame:
     """Features for every hour of the local day `target_date`; index = UTC hours of that day.
+
+    Returns all columns (ALL_FEATURE_COLUMNS); a model uses the columns it was trained on.
 
     prices: hourly price history (UTC index). fundamentals: hourly day-ahead forecasts (UTC index)
     with columns load_forecast_mw, solar_mw, wind_onshore_mw, wind_offshore_mw.
@@ -84,6 +117,14 @@ def build_features(
     features["price_min_1d"] = yesterday.min(skipna=False)
     features["price_max_1d"] = yesterday.max(skipna=False)
 
+    # --- price history: robust medians (tolerate a few missing hours) ---
+    features["price_median_7d"] = _window_median(prices, target_date, 7)
+    features["price_median_30d"] = _window_median(prices, target_date, 30)
+    same_hour = pd.DataFrame(lags)
+    enough = same_hour.notna().sum(axis=1) >= MIN_WINDOW_SHARE * MEAN_WINDOW_DAYS
+    features["price_same_hour_median_7d"] = same_hour.median(axis=1).where(enough).to_numpy()
+    features["price_excess_1d"] = features["price_mean_1d"] - features["price_median_7d"]
+
     # --- day-ahead fundamentals for the target day ---
     forecast = fundamentals.reindex(index)
     features["load_forecast_mw"] = forecast["load_forecast_mw"]
@@ -109,25 +150,31 @@ def build_features(
     local = index.tz_convert(LOCAL_TZ)
     day = pd.Timestamp(target_date).date()
     features["hour"] = local.hour
-    features["day_of_week"] = local.dayofweek
+    features["day_of_week"] = local.day_of_week
     features["month"] = local.month
     features["is_public_holiday"] = int(day in _german_holidays(day.year))
     features["is_dst_day"] = int(len(index) != 24)
 
-    return features[FEATURE_COLUMNS]
+    return features[ALL_FEATURE_COLUMNS]
 
 
 def make_dataset(
-    prices: pd.Series, fundamentals: pd.DataFrame, start: str, end: str
+    prices: pd.Series,
+    fundamentals: pd.DataFrame,
+    start: str,
+    end: str,
+    columns: list[str] | None = None,
 ) -> pd.DataFrame:
     """Training table: one row per hour for every local day from `start` to `end` (inclusive).
 
-    Columns: FEATURE_COLUMNS + `price` (the label, the real price of that hour).
-    Hours where any feature or the label is missing are dropped.
+    Columns: `columns` (default FEATURE_COLUMNS, the base set) + `price` (the label, the real
+    price of that hour). Hours where any of these features or the label is missing are dropped;
+    other features do not matter, so a model is never affected by features it does not use.
     """
+    columns = list(columns or FEATURE_COLUMNS)
     frames = []
     for date in pd.date_range(start, end, freq="D"):
-        frame = build_features(prices, fundamentals, date.strftime("%Y-%m-%d"))
+        frame = build_features(prices, fundamentals, date.strftime("%Y-%m-%d"))[columns].copy()
         frame["price"] = prices.reindex(frame.index)
         frames.append(frame)
     return pd.concat(frames).dropna()

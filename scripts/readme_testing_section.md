@@ -93,6 +93,8 @@ Uses a fake ENTSO-E client: no network, no token, no real waiting between retrie
 | `test_lightgbm_with_asinh_target_forecasts_in_prices_and_beats_naive` | a model trained on transformed prices still forecasts in EUR/MWh, with ordered quantiles, and is far more accurate than naive |
 | `test_asinh_model_can_be_saved_and_loaded` | a saved and reloaded asinh model (with its transformation parameters) gives the same forecasts |
 | `test_models_saved_before_the_transformation_existed_still_load` | versions saved before v03 (no transformation entry) still load and forecast as before |
+| `test_lightgbm_can_use_the_robust_feature_set_and_keeps_it_when_saved` | the 26-feature model trains, and its feature list survives saving and loading |
+| `test_base_model_still_forecasts_when_only_the_robust_inputs_are_missing` | with 12 days of history the base model forecasts and the robust one gives NaN (no 30-day median) |
 
 ### `test_features.py`: features and training table (`features.py`)
 
@@ -113,6 +115,11 @@ expected feature values can be calculated by hand.
 | `test_dataset_label_is_the_real_price` | the label of every row is the real price of that hour |
 | `test_dataset_drops_hours_with_missing_values` | an hour with a missing input is dropped together with the rows that depend on it (next hour, same hour next day) |
 | `test_dataset_features_never_use_the_future` | across a whole table, changing the price of one day changes only the lags of later days, never earlier features |
+| `test_robust_price_features_by_hand` | 7-day and 30-day medians, the same-hour median and yesterday's excess over the 7-day median match hand calculations |
+| `test_robust_features_hardly_move_when_one_hour_spikes` | one extreme hour moves the medians by one rank while the same-hour mean jumps by thousands |
+| `test_robust_medians_need_at_least_half_of_their_hours` | a median is computed with a few missing days but not from fewer than half of the hours |
+| `test_dataset_only_drops_hours_missing_in_the_columns_it_uses` | a model is never affected by features it does not use (the base set keeps hours the robust set must drop) |
+| `test_robust_dataset_features_never_use_the_future` | no leakage: changing the price of one day changes no robust feature of that day or earlier ones |
 
 ### `test_experiments.py`: saving model versions (`experiments.py`)
 
@@ -123,6 +130,7 @@ expected feature values can be calculated by hand.
 | `test_a_saved_version_is_never_overwritten` | saving an existing version name raises an error and leaves the registry unchanged |
 | `test_saved_forecasts_can_be_loaded_again` | saved forecasts come back identical |
 | `test_the_registry_is_empty_before_the_first_version` | no registry file means an empty table, not an error |
+| `test_versions_are_compared_side_by_side_on_their_common_hours` | the comparison of versions scores every model on the hours all versions share, names rows `<version> \| <model>`, and rMAE is relative to naive |
 
 ### `test_validation.py`: backtest (`validation.py`)
 
@@ -136,6 +144,8 @@ expected feature values can be calculated by hand.
 | `test_quantile_backtest_keeps_only_hours_complete_for_all_models` | hours where the actual or any model forecast is missing are dropped for all models |
 | `test_score_quantiles_by_hand` | MAE, ME, rMAE, coverage and width of the 50% and 90% intervals match a hand calculation; a median-only model has no interval metrics |
 | `test_backtest_results_survive_saving_and_loading` | backtest results saved to parquet and loaded back are identical (actual prices and every model's quantiles) |
+| `test_post_spike_mask_marks_the_days_after_a_spike_day` | the hours of the day after a day with a price of at least 300 are marked, the spike day itself is not |
+| `test_score_quantiles_reports_errors_on_expensive_and_post_spike_hours` | MAE on the 5% most expensive hours and on the days after a spike match a hand calculation |
 
 ### Principles
 

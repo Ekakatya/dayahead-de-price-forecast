@@ -6,6 +6,7 @@ import pytest
 
 from dayahead.config import LOCAL_TZ
 from dayahead.data import day_hours
+from dayahead.features import ALL_FEATURE_COLUMNS
 from dayahead.models import (
     QUANTILES,
     AsinhTransform,
@@ -392,3 +393,38 @@ def test_models_saved_before_the_transformation_existed_still_load(tmp_path):
         restored.predict_quantiles(known, "2026-09-10"),
     )
     assert restored.describe()["target_transform"] is None
+
+
+# --- feature sets ---
+
+
+def test_lightgbm_can_use_the_robust_feature_set_and_keeps_it_when_saved(tmp_path):
+    prices, fundamentals = lightgbm_data()
+    model = QuantileLightGBM(
+        fundamentals, params=SMALL_MODEL, feature_columns=ALL_FEATURE_COLUMNS
+    ).fit(prices, "2026-05-10", "2026-08-31")
+    assert model.describe()["features"] == ALL_FEATURE_COLUMNS
+
+    model.save(tmp_path / "model")
+    restored = QuantileLightGBM.load(tmp_path / "model", fundamentals)
+    known = known_before(prices, "2026-09-10")
+    pd.testing.assert_frame_equal(
+        model.predict_quantiles(known, "2026-09-10"),
+        restored.predict_quantiles(known, "2026-09-10"),
+    )
+    assert restored.describe()["features"] == ALL_FEATURE_COLUMNS
+
+
+def test_base_model_still_forecasts_when_only_the_robust_inputs_are_missing():
+    prices, fundamentals = lightgbm_data()
+    base = QuantileLightGBM(fundamentals, params=SMALL_MODEL).fit(
+        prices, "2026-04-10", "2026-08-31"
+    )
+    robust = QuantileLightGBM(
+        fundamentals, params=SMALL_MODEL, feature_columns=ALL_FEATURE_COLUMNS
+    ).fit(prices, "2026-05-10", "2026-08-31")
+
+    short = prices[prices.index >= day_hours("2026-09-08")[0]]       # 12 days of history only
+    known = known_before(short, "2026-09-20")
+    assert not base.predict_quantiles(known, "2026-09-20").isna().any().any()
+    assert robust.predict_quantiles(known, "2026-09-20").isna().all().all()    # no 30-day median

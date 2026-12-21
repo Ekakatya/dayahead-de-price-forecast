@@ -8,6 +8,7 @@ from dayahead.models import HistoricalErrorQuantiles, naive, seasonal_naive
 from dayahead.validation import (
     forecasts_to_frame,
     frame_to_forecasts,
+    post_spike_mask,
     run_backtest,
     run_quantile_backtest,
     score,
@@ -144,3 +145,32 @@ def test_backtest_results_survive_saving_and_loading(tmp_path):
     assert list(forecasts_back) == list(forecasts)
     for name in forecasts:
         pd.testing.assert_frame_equal(forecasts[name], forecasts_back[name], check_freq=False)
+
+
+# --- tail and echo metrics ---
+
+
+def test_post_spike_mask_marks_the_days_after_a_spike_day():
+    idx = pd.date_range("2026-12-01", periods=72, freq="h", tz=LOCAL_TZ).tz_convert("UTC")
+    values = np.full(72, 100.0)
+    values[5] = 400.0                                    # a spike on the first day
+    mask = post_spike_mask(pd.Series(values, index=idx))
+    assert not mask.iloc[:24].any()
+    assert mask.iloc[24:48].all()                        # the day after the spike
+    assert not mask.iloc[48:].any()
+
+
+def test_score_quantiles_reports_errors_on_expensive_and_post_spike_hours():
+    idx = pd.date_range("2026-12-01", periods=48, freq="h", tz=LOCAL_TZ).tz_convert("UTC")
+    # day 1: 20 ... 480 (a spike day), day 2: 500 ... 960
+    actual = pd.Series(np.arange(1, 49) * 20.0, index=idx)
+    errors = np.concatenate([np.full(24, 1.0), np.full(21, 10.0), np.full(3, 40.0)])
+    model = pd.DataFrame({0.5: actual + errors}, index=idx)
+    naive_q = pd.DataFrame({0.5: actual + 5.0}, index=idx)
+
+    table = score_quantiles(actual, {"naive": naive_q, "model": model})
+
+    assert table.loc["model", "MAE_top5"] == pytest.approx(40.0)      # the 3 dearest hours
+    # day 2: (21 * 10 + 3 * 40) / 24
+    assert table.loc["model", "MAE_post_spike"] == pytest.approx(13.75)
+    assert table.loc["naive", "MAE_post_spike"] == pytest.approx(5.0)

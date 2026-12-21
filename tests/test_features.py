@@ -4,7 +4,12 @@ import pytest
 
 from dayahead.config import LOCAL_TZ
 from dayahead.data import day_hours
-from dayahead.features import FEATURE_COLUMNS, build_features, make_dataset
+from dayahead.features import (
+    ALL_FEATURE_COLUMNS,
+    FEATURE_COLUMNS,
+    build_features,
+    make_dataset,
+)
 
 T = "2026-12-10"      # target day; day number 39 if 1 Nov 2026 is day 0
 REFERENCE_DAY = pd.Timestamp("2026-11-01")
@@ -121,7 +126,7 @@ def test_calendar_on_the_25_hour_day():
 def test_features_are_complete_when_history_is_complete(data):
     prices, fundamentals = data
     features = build_features(prices, fundamentals, T)
-    assert list(features.columns) == FEATURE_COLUMNS
+    assert list(features.columns) == ALL_FEATURE_COLUMNS
     assert len(features) == 24
     assert not features.isna().any().any()
 
@@ -209,3 +214,73 @@ def test_dataset_features_never_use_the_future(data):
     # ... while the label of that day and the lag features of later days did change
     assert not base.loc[early, "price"].equals(changed.loc[early, "price"])
     assert not base.loc[~early, FEATURE_COLUMNS].equals(changed.loc[~early, FEATURE_COLUMNS])
+
+
+# --- robust price history (v04) ---
+
+
+def test_robust_price_features_by_hand(data):
+    prices, fundamentals = data
+    row = at(build_features(prices, fundamentals, T), "2026-12-10 10:00")
+    assert row["price_median_7d"] == 3511.5              # median of days 32..38 (168 values)
+    assert row["price_median_30d"] == 2361.5             # median of days 9..38 (720 values)
+    assert row["price_same_hour_median_7d"] == 3510      # hour 10 of days 32..38
+    assert row["price_excess_1d"] == 300.0               # 3811.5 (mean of 9 Dec) - 3511.5
+
+
+def test_robust_features_hardly_move_when_one_hour_spikes(data):
+    prices, fundamentals = data
+    spiked = prices.copy()
+    spiked[pd.Timestamp("2026-12-04 10:00", tz=LOCAL_TZ)] = 99999.0
+    before = at(build_features(prices, fundamentals, T), "2026-12-10 10:00")
+    after = at(build_features(spiked, fundamentals, T), "2026-12-10 10:00")
+
+    assert after["price_median_7d"] - before["price_median_7d"] == 1.0           # one rank up
+    assert after["price_same_hour_median_7d"] == 3610                            # 3210 ... 99999
+    assert after["price_same_hour_mean_7d"] - before["price_same_hour_mean_7d"] > 10000
+
+
+def test_robust_medians_need_at_least_half_of_their_hours(data):
+    prices, fundamentals = data
+
+    def row_without(days):
+        hours = day_hours(days[0]).append([day_hours(day) for day in days[1:]])
+        features = build_features(prices[~prices.index.isin(hours)], fundamentals, T)
+        return at(features, "2026-12-10 10:00")
+
+    three_days_missing = row_without(["2026-12-03", "2026-12-04", "2026-12-05"])   # 4 of 7 left
+    assert not pd.isna(three_days_missing["price_median_7d"])
+    assert not pd.isna(three_days_missing["price_same_hour_median_7d"])
+
+    four_days_missing = row_without(["2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"])
+    assert pd.isna(four_days_missing["price_median_7d"])                           # 3 of 7 left
+    assert pd.isna(four_days_missing["price_same_hour_median_7d"])
+
+
+def test_dataset_only_drops_hours_missing_in_the_columns_it_uses(data):
+    prices, fundamentals = data
+    # from 8 Nov the 7-day lags exist, but the 30-day median needs half a month of history
+    base = make_dataset(prices, fundamentals, "2026-11-08", "2026-11-20")
+    robust = make_dataset(prices, fundamentals, "2026-11-08", "2026-11-20", ALL_FEATURE_COLUMNS)
+    assert list(base.columns) == FEATURE_COLUMNS + ["price"]
+    assert list(robust.columns) == ALL_FEATURE_COLUMNS + ["price"]
+    assert len(base) == 13 * 24
+    # the 30-day window of 16 Nov holds the 25-hour day of 25 Oct (721 hours), so it is just
+    # below half known; from 17 Nov on it is enough
+    assert len(robust) == 4 * 24
+
+
+def test_robust_dataset_features_never_use_the_future(data):
+    prices, fundamentals = data
+    tampered = prices.copy()
+    tampered[tampered.index.isin(day_hours("2026-12-08"))] += 1000.0
+
+    base = make_dataset(prices, fundamentals, "2026-12-05", "2026-12-10", ALL_FEATURE_COLUMNS)
+    changed = make_dataset(tampered, fundamentals, "2026-12-05", "2026-12-10", ALL_FEATURE_COLUMNS)
+    early = base.index <= day_hours("2026-12-08")[-1]
+
+    pd.testing.assert_frame_equal(
+        base.loc[early, ALL_FEATURE_COLUMNS], changed.loc[early, ALL_FEATURE_COLUMNS]
+    )
+    later_base, later_changed = base.loc[~early], changed.loc[~early]
+    assert not later_base[ALL_FEATURE_COLUMNS].equals(later_changed[ALL_FEATURE_COLUMNS])

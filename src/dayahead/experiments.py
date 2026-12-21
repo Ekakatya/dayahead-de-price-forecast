@@ -1,4 +1,4 @@
-"""Saving and comparing model versions, so that the evolution of the models stays visible.
+"""""Saving and comparing model versions, so that the evolution of the models stays visible.
 
 Every version has its own name (v01_..., v02_...) and is never overwritten:
 
@@ -17,8 +17,11 @@ import pandas as pd
 from dayahead.config import EXPERIMENTS_DIR, LOCAL_EXPERIMENTS_DIR, ROOT
 from dayahead.validation import forecasts_to_frame, frame_to_forecasts, score_quantiles
 
+BENCHMARKS = ("naive", "seasonal_naive", "naive_q", "seasonal_naive_q")
+
 REGISTRY_METRICS = [
     "MAE", "RMSE", "ME", "rMAE", "pinball", "cover50", "width50", "cover90", "width90",
+    "MAE_top5", "MAE_post_spike",
 ]
 
 NOTES_TEMPLATE = """# {version}
@@ -124,3 +127,27 @@ def load_forecasts(version: str, local_root=LOCAL_EXPERIMENTS_DIR) -> tuple[pd.S
     """The actual prices and the forecasts of every model of a saved version."""
     frame = pd.read_parquet(Path(local_root) / version / "forecasts.parquet")
     return frame_to_forecasts(frame)
+
+
+def compare_versions(versions, local_root=LOCAL_EXPERIMENTS_DIR) -> pd.DataFrame:
+    """Score the models of several saved versions side by side, on the hours they all share.
+
+    Rows: the naive benchmark and every model of every version that is not a benchmark, named
+    '<version> | <model>' (so the uncalibrated and the calibrated model of a version both show up).
+    rMAE is relative to naive. Because the hours are the common ones, the numbers can differ a
+    little from the score.csv of a single version.
+    """
+    versions = list(versions)
+    loaded = {version: load_forecasts(version, local_root) for version in versions}
+    common = None
+    for actual, _ in loaded.values():
+        common = actual.index if common is None else common.intersection(actual.index)
+    common = common.sort_values()
+
+    first_actual, first_forecasts = loaded[versions[0]]
+    forecasts = {"naive": first_forecasts["naive"].loc[common]}
+    for version, (_, version_forecasts) in loaded.items():
+        for name, quantiles in version_forecasts.items():
+            if name not in BENCHMARKS:
+                forecasts[f"{version} | {name}"] = quantiles.loc[common]
+    return score_quantiles(first_actual.loc[common], forecasts)

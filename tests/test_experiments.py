@@ -3,7 +3,7 @@ import json
 import pandas as pd
 import pytest
 
-from dayahead.experiments import load_forecasts, load_registry, save_experiment
+from dayahead.experiments import compare_versions, load_forecasts, load_registry, save_experiment
 
 LEVELS = [0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95]
 
@@ -78,3 +78,28 @@ def test_saved_forecasts_can_be_loaded_again(tmp_path):
 
 def test_the_registry_is_empty_before_the_first_version(tmp_path):
     assert load_registry(tmp_path / "nothing_here").empty
+
+
+def test_versions_are_compared_side_by_side_on_their_common_hours(tmp_path):
+    save(tmp_path, "v01_test")                       # 4 hours; model median errors 1, 1, 1, 1
+    actual, forecasts = tiny_results()
+    keep = actual.index[1:]                          # the second version lacks the first hour
+    actual_b = actual.loc[keep]
+    model_b = pd.DataFrame(
+        {level: actual_b + 2 + (level - 0.5) * 10 for level in LEVELS}, index=keep
+    )
+    forecasts_b = {"naive": forecasts["naive"].loc[keep], "model": model_b}
+    save_experiment(
+        "v02_test", "second", {}, actual_b, forecasts_b, "model",
+        commit="abc123", root=tmp_path / "experiments", local_root=tmp_path / "local",
+    )
+
+    table = compare_versions(["v01_test", "v02_test"], local_root=tmp_path / "local")
+
+    assert list(table.index) == ["naive", "v01_test | model", "v02_test | model"]
+    # the three common hours: naive misses 2, 5 and 1; v01 misses 1, 1, 1; v02 misses 2, 2, 2
+    assert table.loc["naive", "MAE"] == pytest.approx(8 / 3)
+    assert table.loc["v01_test | model", "MAE"] == pytest.approx(1.0)
+    assert table.loc["v02_test | model", "MAE"] == pytest.approx(2.0)
+    assert table.loc["v01_test | model", "rMAE"] == pytest.approx(3 / 8)
+    assert table.loc["v02_test | model", "rMAE"] == pytest.approx(6 / 8)

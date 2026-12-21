@@ -159,18 +159,20 @@ class QuantileLightGBM:
         quantiles: tuple = QUANTILES,
         params=None,
         target_transform: str | None = None,
+        feature_columns: list[str] | None = None,
     ):
         self.fundamentals = fundamentals
         self.quantiles = quantiles
         self.params = {**DEFAULT_LGBM_PARAMS, **(params or {})}
         self.target_transform = target_transform
+        self.feature_columns = list(feature_columns or FEATURE_COLUMNS)
         self.transform = None
         self.models = {}
 
     def fit(self, prices: pd.Series, start: str, end: str) -> "QuantileLightGBM":
         """Train on all hours of the local days from `start` to `end` (inclusive)."""
-        dataset = make_dataset(prices, self.fundamentals, start, end)
-        features, label = dataset[FEATURE_COLUMNS], dataset["price"]
+        dataset = make_dataset(prices, self.fundamentals, start, end, columns=self.feature_columns)
+        features, label = dataset[self.feature_columns], dataset["price"]
         target = label
         if self.target_transform == "asinh":
             self.transform = AsinhTransform.fit(label)
@@ -184,7 +186,7 @@ class QuantileLightGBM:
     def predict_quantiles(self, prices: pd.Series, target_date: str) -> pd.DataFrame:
         if not self.models:
             raise RuntimeError("fit the model before predicting")
-        features = build_features(prices, self.fundamentals, target_date)
+        features = build_features(prices, self.fundamentals, target_date)[self.feature_columns]
         raw = np.column_stack([self.models[tau].predict(features) for tau in self.quantiles])
         if self.transform is not None:
             raw = self.transform.inverse(raw)          # back to EUR/MWh
@@ -205,7 +207,7 @@ class QuantileLightGBM:
             "model": self.name,
             "quantiles": list(self.quantiles),
             "params": self.params,
-            "features": FEATURE_COLUMNS,
+            "features": self.feature_columns,
             "target_transform": transform,
         }
 
@@ -229,6 +231,7 @@ class QuantileLightGBM:
             quantiles=tuple(meta["quantiles"]),
             params=meta["params"],
             target_transform=transform["name"] if transform else None,
+            feature_columns=meta.get("features"),
         )
         if transform and transform["name"] == "asinh":
             model.transform = AsinhTransform(transform["a"], transform["b"])

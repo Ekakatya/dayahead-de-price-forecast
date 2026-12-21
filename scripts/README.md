@@ -21,7 +21,8 @@ so the evolution of the models stays visible and every result can be reproduced.
    A name can only be used once; the script refuses to overwrite a saved version.
 3. Fill in `notes.md` of the new folder: what changed, why, what the numbers say.
 4. Commit the new folder and `registry.csv`, and tag the code: `git tag model-v02`.
-5. Open `notebooks/04_model_evolution.ipynb` to compare all versions.
+5. Compare all versions: `python scripts/compare_versions.py` (every model of every version on the
+   same hours) or `notebooks/04_model_evolution.ipynb`.
 
 ## Rules
 
@@ -39,3 +40,4 @@ See `registry.csv` (or the notebook) for the metrics. Short log:
 | `v01_baseline` | first quantile LightGBM: 22 features, default hyperparameters, raw prices, trained once on 2019-2023 |
 | `v02_conformal` | v01 model (not retrained) plus rolling recalibration of every quantile on its own misses of the last 90 days (asymmetric conformalized quantile regression, 30-day warm-up) |
 | `v03_asinh` | LightGBM trained on asinh-transformed prices (median and MAD of the training prices), evaluated together with the same rolling calibration as v02 |
+| `v04_robust` | v03 plus four robust price-history features: 7-day and 30-day medians, same-hour median, yesterday's excess over the 7-day median (26 features) |
