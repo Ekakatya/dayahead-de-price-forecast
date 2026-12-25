@@ -33,7 +33,6 @@ from dayahead.models import (
     QuantileLightGBM,
     RollingCalibration,
     naive,
-    seasonal_naive,
 )
 from dayahead.validation import run_quantile_backtest, score_quantiles
 
@@ -68,9 +67,7 @@ lightgbm.fit(prices, *TRAIN)
 
 models = [
     naive(),
-    seasonal_naive(),
     HistoricalErrorQuantiles(naive()),
-    HistoricalErrorQuantiles(seasonal_naive()),
     lightgbm,
 ]
 main_model = lightgbm
@@ -99,11 +96,4 @@ if args.calibrate:
     print("\nlightgbm_q = the model of this version without calibration;")
     print("lightgbm_q_cal = the same model with the rolling calibration (the saved model).")
 print(f"\nVersion saved to {folder}")
-print("Earlier versions side by side: python scripts/compare_versions.py")
-
-
-print(f"\n{len(actual)} hours scored")
-print(score_quantiles(actual, forecasts).round(2).to_string())
-print("\ncover50 / cover90 should be close to 0.50 / 0.90;")
-print("at the same coverage a narrower width is better.")
-print(f"\nVersion saved to {folder}")
+print(f"Check it: python scripts/check_model.py {args.version}")

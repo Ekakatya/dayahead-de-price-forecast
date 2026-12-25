@@ -159,3 +159,8 @@ expected feature values can be calculated by hand.
 
 Feature leakage tests (`features.py`), structured data-quality checks, pipeline status logic
 (OK / DEGRADED / FAILED) and monitoring thresholds are tested together with the code once it is written.
+
+### `test_evaluation.py`: acceptance rules (`evaluation.py`)
+
+A better version is accepted; a version worse than the champion or a benchmark, or with dishonest
+intervals, is rejected; RMSE growth only warns; the Diebold-Mariano test points the right way.

@@ -28,7 +28,6 @@ from dayahead.models import (
     QuantileLightGBM,
     RollingCalibration,
     naive,
-    seasonal_naive,
 )
 from dayahead.validation import run_quantile_backtest, score_quantiles
 
@@ -61,9 +60,7 @@ calibrated = RollingCalibration(
 
 models = [
     naive(),
-    seasonal_naive(),
     HistoricalErrorQuantiles(naive()),
-    HistoricalErrorQuantiles(seasonal_naive()),
     base,
     calibrated,
 ]

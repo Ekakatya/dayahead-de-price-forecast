@@ -42,16 +42,19 @@ note about the trade-off.
 
 ## Results
 
-Validation year 2024, same hours for all models. v03 values to be filled in from `score.csv`.
+Validation year 2024, same hours for all models. v03 values are from `score.csv`.
 
 | Model | MAE | RMSE | rMAE | pinball | cover50 | width50 | cover90 | width90 |
 |---|---|---|---|---|---|---|---|---|
 | v01 `lightgbm_q` | 14.15 | 26.47 | 0.508 | 4.412 | 0.405 | 16.69 | 0.821 | 45.72 |
 | v02 `lightgbm_q_cal` | 13.81 | 26.27 | 0.50 | 4.28 | 0.48 | 19.41 | 0.88 | 52.76 |
-| v03 `lightgbm_q` (asinh, not calibrated) | | | | | | | | |
-| v03 `lightgbm_q_cal` (asinh, calibrated) | | | | | | | | |
+| v03 `lightgbm_q` (asinh, not calibrated) | 13.93 | 26.98 | 0.501 | 4.311 | 0.425 | 17.44 | 0.822 | 44.25 |
+| v03 `lightgbm_q_cal` (asinh, calibrated) | 13.66 | 26.87 | 0.491 | 4.206 | 0.488 | 19.49 | 0.880 | 51.18 |
 
 ## Conclusions
 
-(Fill in after looking at the results: were the three criteria met, what happened to the RMSE and to
-the upper tail, did the ordinary hours improve, is the transformation kept for the next versions.)
+- All three criteria are met: pinball 4.206 < 4.279, MAE 13.66 < 13.81, cover50 0.488, cover90 0.880.
+- RMSE is 2.3% worse than v02 (26.87 vs 26.27), inside the 3% limit set before the run.
+- The gain is small (pinball -1.7%) and its statistical significance has not been tested.
+- Decision: keep. v03 is the reference for the next versions.
+- Caveat: the run was made on uncommitted code (`c94d3c8+dirty`).
