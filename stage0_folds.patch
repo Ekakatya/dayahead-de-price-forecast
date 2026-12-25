@@ -1,0 +1,567 @@
+diff --git a/scripts/run_folds.py b/scripts/run_folds.py
+new file mode 100644
+index 0000000..cbd0783
+--- /dev/null
++++ b/scripts/run_folds.py
+@@ -0,0 +1,71 @@
++"""Run all candidates on all folds, test the differences and apply the acceptance rule.
++
++Usage:
++    python scripts/run_folds.py stage1_v01_v04
++
++The name of a run is used once. 2025 and later are never touched.
++"""
++
++import argparse
++import sys
++from dataclasses import asdict
++
++import pandas as pd
++
++from dayahead.config import EXPERIMENTS_DIR, FUNDAMENTALS_PATH, PRICES_PATH
++from dayahead.folds import (
++    FOLD_YEARS,
++    STAGE1,
++    TRAIN_START,
++    AcceptanceRule,
++    compare,
++    fold_scores,
++    run_fold,
++    save_run,
++    summarise,
++    verdicts,
++)
++
++parser = argparse.ArgumentParser(description="Compare model candidates over several years.")
++parser.add_argument("run", help="name of this run (used once)")
++args = parser.parse_args()
++
++if (EXPERIMENTS_DIR / "folds" / args.run).exists():
++    sys.exit(f"run {args.run} already exists; saved runs are never overwritten.")
++
++prices = pd.read_parquet(PRICES_PATH)["price_eur_mwh"]
++fundamentals = pd.read_parquet(FUNDAMENTALS_PATH)
++# nothing from the final test period may enter a development run
++prices = prices[prices.index < pd.Timestamp("2025-01-01", tz="Europe/Berlin")]
++fundamentals = fundamentals[fundamentals.index < pd.Timestamp("2025-01-01", tz="Europe/Berlin")]
++
++rule = AcceptanceRule()
++results = {}
++for year in FOLD_YEARS:
++    print(f"Fold {year}: training up to {year - 1}-12-31, forecasting {year} ...", flush=True)
++    results[year] = run_fold(STAGE1, prices, fundamentals, year)
++    days = results[year][0].index.tz_convert("Europe/Berlin").normalize().nunique()
++    print(f"  {len(results[year][0])} hours on {days} days scored", flush=True)
++
++scores = fold_scores(results)
++tests = compare(results, STAGE1, rule)
++decision = verdicts(scores, tests, rule)
++config = {
++    "train_start": TRAIN_START,
++    "folds": FOLD_YEARS,
++    "candidates": [asdict(c) for c in STAGE1],
++    "rule": asdict(rule),
++}
++folder = save_run(args.run, config, results, scores, tests, decision)
++
++columns = ["fold", "model", "hours", "MAE", "rMAE", "pinball", "cover50", "cover90"]
++print("\n=== by fold ===")
++print(scores[columns].round(3).to_string(index=False))
++print("\n=== mean over folds (and std) ===")
++print(summarise(scores).round(3).T.to_string())
++print("\n=== pinball against the reference (negative = better) ===")
++shown = tests[tests["loss"] == "pinball"].drop(columns="loss")
++print(shown.round(4).to_string(index=False))
++print(f"\n=== verdicts (decided on folds {rule.folds}) ===")
++print(decision.round(4).to_string(index=False))
++print(f"\nSaved to {folder}")
+diff --git a/src/dayahead/folds.py b/src/dayahead/folds.py
+new file mode 100644
+index 0000000..2e70248
+--- /dev/null
++++ b/src/dayahead/folds.py
+@@ -0,0 +1,251 @@
++"""Run model candidates on several test years and decide which changes are real.
++
++Fold Y: train on everything from TRAIN_START to 31 December of Y-1, forecast every day of Y
++without retraining. 2025 and later are the final test and cannot be used here.
++
++A run is saved once and never overwritten:
++
++  experiments/folds/<run>/            in git      config.json, fold_scores.csv, summary.csv,
++                                                  tests.csv
++  local_data/experiments/<run>/       not in git  fold_<year>.parquet (all forecasts)
++"""
++
++import json
++from dataclasses import dataclass
++from pathlib import Path
++
++import pandas as pd
++
++from dayahead import significance
++from dayahead.config import (
++    CALIBRATION_MIN_DAYS,
++    CALIBRATION_WINDOW_DAYS,
++    EXPERIMENTS_DIR,
++    LOCAL_EXPERIMENTS_DIR,
++)
++from dayahead.experiments import current_commit
++from dayahead.features import ALL_FEATURE_COLUMNS, FEATURE_COLUMNS
++from dayahead.models import (
++    HistoricalErrorQuantiles,
++    QuantileLightGBM,
++    RollingCalibration,
++    naive,
++    seasonal_naive,
++)
++from dayahead.validation import forecasts_to_frame, run_quantile_backtest, score_quantiles
++
++TRAIN_START = "2019-01-08"
++FOLD_YEARS = (2021, 2022, 2023, 2024)
++FIRST_FINAL_TEST_YEAR = 2025
++
++
++@dataclass(frozen=True)
++class Candidate:
++    """One model chain to evaluate. `reference` is the candidate it must beat (None: no test)."""
++
++    name: str
++    target_transform: str | None = None
++    feature_set: str = "base"
++    calibrate: bool = False
++    reference: str | None = None
++
++
++STAGE1 = (
++    Candidate("v01_baseline"),
++    Candidate("v02_conformal", calibrate=True, reference="v01_baseline"),
++    Candidate("v03_asinh", "asinh", calibrate=True, reference="v02_conformal"),
++    Candidate("v04_robust", "asinh", "robust", calibrate=True, reference="v03_asinh"),
++)
++
++
++@dataclass(frozen=True)
++class AcceptanceRule:
++    """When is a candidate accepted over its reference? All conditions must hold.
++
++    Fixed BEFORE looking at the results. `folds` are the years used for the decision.
++    """
++
++    folds: tuple = (2021, 2022, 2023)   # 2024 was already used to choose v02-v04
++    alpha: float = 0.05                 # DM test on pinball, after the Holm correction
++    min_folds_better: int = 2           # years in which the pinball must improve
++    max_fold_worsening: float = 0.02    # no year may get worse by more than 2%
++    max_coverage_loss: float = 0.02     # mean |cover90 - 0.90| may not grow by more than this
++
++
++def build_models(candidates, fundamentals: pd.DataFrame, prices: pd.Series, year: int) -> dict:
++    """Fit what the candidates need for fold `year`; candidates share identical base models."""
++    fitted, models = {}, {}
++    for c in candidates:
++        key = (c.target_transform, c.feature_set)
++        if key not in fitted:
++            columns = ALL_FEATURE_COLUMNS if c.feature_set == "robust" else FEATURE_COLUMNS
++            model = QuantileLightGBM(
++                fundamentals, target_transform=c.target_transform, feature_columns=columns
++            )
++            fitted[key] = model.fit(prices, TRAIN_START, f"{year - 1}-12-31")
++        model = fitted[key]
++        if c.calibrate:
++            model = RollingCalibration(
++                model,
++                out_of_sample_from=f"{year}-01-01",
++                window_days=CALIBRATION_WINDOW_DAYS,
++                min_days=CALIBRATION_MIN_DAYS,
++            )
++        models[c.name] = model
++    return models
++
++
++class _Named:
++    """Give a model the candidate's name (several candidates use the same model class)."""
++
++    def __init__(self, name, model):
++        self.name = name
++        self.model = model
++
++    def predict_quantiles(self, prices, target_date):
++        return self.model.predict_quantiles(prices, target_date)
++
++
++def run_fold(candidates, prices, fundamentals, year: int, first_day=None, last_day=None):
++    """Actual prices and forecasts of all candidates and benchmarks for one test year.
++
++    `first_day` / `last_day` shorten the fold (for quick checks and tests).
++    """
++    if year >= FIRST_FINAL_TEST_YEAR:
++        raise ValueError(f"{year} belongs to the final test and is not a development fold")
++    benchmarks = [naive(), seasonal_naive()]
++    benchmarks += [HistoricalErrorQuantiles(naive()), HistoricalErrorQuantiles(seasonal_naive())]
++    models = build_models(candidates, fundamentals, prices, year)
++    named = [_Named(name, model) for name, model in models.items()]
++    return run_quantile_backtest(
++        prices, benchmarks + named, first_day or f"{year}-01-01", last_day or f"{year}-12-31"
++    )
++
++
++def fold_scores(results: dict) -> pd.DataFrame:
++    """One row per (fold, model). `results` is {year: (actual, forecasts)}."""
++    tables = []
++    for year, (actual, forecasts) in results.items():
++        table = score_quantiles(actual, forecasts).rename_axis("model").reset_index()
++        table.insert(0, "fold", year)
++        table["hours"] = len(actual)
++        tables.append(table)
++    return pd.concat(tables, ignore_index=True)
++
++
++def summarise(scores: pd.DataFrame) -> pd.DataFrame:
++    """Mean and standard deviation over the folds, one row per model."""
++    metrics = ["MAE", "rMAE", "pinball", "cover50", "cover90", "width90"]
++    grouped = scores.groupby("model", sort=False)[metrics]
++    table = grouped.mean().join(grouped.std().add_suffix("_std"))
++    return table[[column for m in metrics for column in (m, f"{m}_std")]]
++
++
++def compare(results: dict, candidates, rule: AcceptanceRule) -> pd.DataFrame:
++    """Every candidate against its reference: DM test, bootstrap interval, per-fold change.
++
++    Rows with period "rule" pool the folds of the rule, rows with a year show that year alone.
++    Differences are candidate minus reference, so negative = better.
++    """
++    missing = set(rule.folds) - set(results)
++    if missing:
++        raise ValueError(f"the rule needs folds that were not run: {sorted(missing)}")
++
++    rows = []
++    for c in candidates:
++        if c.reference is None:
++            continue
++        for loss in significance.LOSSES:
++            daily = {}
++            for year, (actual, forecasts) in results.items():
++                new = significance.daily_loss(actual, forecasts[c.name], loss)
++                old = significance.daily_loss(actual, forecasts[c.reference], loss)
++                daily[year] = (new - old, old)
++            periods = {"rule": list(rule.folds)} | {str(year): [year] for year in results}
++            for period, years in periods.items():
++                difference = pd.concat([daily[y][0] for y in years])
++                reference = pd.concat([daily[y][1] for y in years])
++                _, p_value = significance.diebold_mariano(difference)
++                low, high = significance.bootstrap_ci(difference)
++                rows.append(
++                    {
++                        "model": c.name,
++                        "reference": c.reference,
++                        "loss": loss,
++                        "period": period,
++                        "days": len(difference),
++                        "difference": difference.mean(),
++                        "change_pct": 100 * difference.mean() / reference.mean(),
++                        "ci_low": low,
++                        "ci_high": high,
++                        "p_value": p_value,
++                    }
++                )
++    table = pd.DataFrame(rows)
++    if table.empty:
++        return table
++    # several candidates are tested at once: correct the p-values of the decision rows
++    decision = (table["period"] == "rule") & (table["loss"] == "pinball")
++    table.loc[decision, "p_holm"] = significance.holm(table.loc[decision, "p_value"])
++    return table
++
++
++def verdicts(scores: pd.DataFrame, tests: pd.DataFrame, rule: AcceptanceRule) -> pd.DataFrame:
++    """Apply the acceptance rule: one row per tested candidate."""
++    if tests.empty:
++        return pd.DataFrame()
++    pinball = tests[tests["loss"] == "pinball"]
++    coverage_gap = (
++        scores[scores["fold"].isin(rule.folds)]
++        .assign(gap=lambda s: (s["cover90"] - 0.90).abs())
++        .groupby("model")["gap"]
++        .mean()
++    )
++    rows = []
++    for row in pinball[pinball["period"] == "rule"].itertuples():
++        by_fold = pinball[
++            (pinball["model"] == row.model)
++            & pinball["period"].isin([str(y) for y in rule.folds])
++        ]["change_pct"]
++        checks = {
++            "significant": bool(row.difference < 0 and row.p_holm < rule.alpha),
++            "enough_folds_better": int((by_fold < 0).sum()) >= rule.min_folds_better,
++            "no_bad_fold": bool(by_fold.max() <= 100 * rule.max_fold_worsening),
++            "coverage_kept": bool(
++                coverage_gap[row.model] - coverage_gap[row.reference] <= rule.max_coverage_loss
++            ),
++        }
++        rows.append(
++            {"model": row.model, "reference": row.reference, "change_pct": row.change_pct,
++             "p_holm": row.p_holm, **checks, "accepted": all(checks.values())}
++        )
++    return pd.DataFrame(rows)
++
++
++def save_run(
++    run: str,
++    config: dict,
++    results: dict,
++    scores: pd.DataFrame,
++    tests: pd.DataFrame,
++    decision: pd.DataFrame,
++    root=EXPERIMENTS_DIR,
++    local_root=LOCAL_EXPERIMENTS_DIR,
++) -> Path:
++    """Write one run of the fold comparison; an existing run is never overwritten."""
++    folder = Path(root) / "folds" / run
++    if folder.exists():
++        raise FileExistsError(f"run {run} already exists; saved runs are never overwritten")
++    folder.mkdir(parents=True)
++    local = Path(local_root) / run
++    local.mkdir(parents=True, exist_ok=True)
++
++    info = {"run": run, "commit": current_commit(), **config}
++    (folder / "config.json").write_text(json.dumps(info, indent=2, default=str))
++    scores.round(4).to_csv(folder / "fold_scores.csv", index=False)
++    summarise(scores).round(4).to_csv(folder / "summary.csv", index_label="model")
++    tests.to_csv(folder / "tests.csv", index=False, float_format="%.6g")
++    decision.to_csv(folder / "verdicts.csv", index=False, float_format="%.6g")
++    for year, (actual, forecasts) in results.items():
++        forecasts_to_frame(actual, forecasts).to_parquet(local / f"fold_{year}.parquet")
++    return folder
+diff --git a/src/dayahead/significance.py b/src/dayahead/significance.py
+new file mode 100644
+index 0000000..ff3809f
+--- /dev/null
++++ b/src/dayahead/significance.py
+@@ -0,0 +1,84 @@
++"""Is one model really better than another? Tests on DAILY average losses.
++
++The 24 hourly forecasts of a day are issued together and their errors are strongly related, so
++one local day is one observation (the multivariate Diebold-Mariano test of Lago et al., 2021).
++In every function a NEGATIVE difference means the model is better than the reference.
++"""
++
++import numpy as np
++import pandas as pd
++from scipy import stats
++
++from dayahead.config import LOCAL_TZ
++
++LOSSES = ("pinball", "mae")
++
++
++def daily_loss(actual: pd.Series, quantiles: pd.DataFrame, loss: str = "pinball") -> pd.Series:
++    """Mean loss of every local day: pinball over all quantile levels, or MAE of the median."""
++    y = actual.to_numpy(dtype=float)
++    if loss == "pinball":
++        levels = np.asarray(quantiles.columns, dtype=float)
++        diff = y[:, None] - quantiles.to_numpy(dtype=float)
++        hourly = np.maximum(levels * diff, (levels - 1) * diff).mean(axis=1)
++    elif loss == "mae":
++        hourly = np.abs(y - quantiles[0.5].to_numpy(dtype=float))
++    else:
++        raise ValueError(f"unknown loss {loss!r}, expected one of {LOSSES}")
++    day = actual.index.tz_convert(LOCAL_TZ).date
++    return pd.Series(hourly, index=actual.index).groupby(day).mean()
++
++
++def diebold_mariano(difference, lags: int = 7) -> tuple[float, float]:
++    """Two-sided DM test of "the mean daily loss difference is zero": (statistic, p-value).
++
++    The variance is Newey-West with `lags` days, because good and bad days come in runs. The
++    statistic has the Harvey-Leybourne-Newbold correction and is compared with Student's t.
++    """
++    d = np.asarray(difference, dtype=float)
++    n = len(d)
++    if n <= lags + 1:
++        return np.nan, np.nan
++    centred = d - d.mean()
++    variance = centred @ centred / n
++    for lag in range(1, lags + 1):
++        weight = 1 - lag / (lags + 1)
++        variance += 2 * weight * (centred[lag:] @ centred[:-lag]) / n
++    if variance <= 0:
++        return np.nan, np.nan
++    statistic = d.mean() / np.sqrt(variance / n)
++    horizon = 1     # one step ahead in units of days
++    statistic *= np.sqrt((n + 1 - 2 * horizon + horizon * (horizon - 1) / n) / n)
++    return float(statistic), float(2 * stats.t.sf(abs(statistic), df=n - 1))
++
++
++def bootstrap_ci(
++    difference, block_days: int = 7, n_boot: int = 5000, level: float = 0.95, seed: int = 42
++) -> tuple[float, float]:
++    """Confidence interval of the mean daily difference: moving block bootstrap over days.
++
++    Whole blocks of consecutive days are drawn, so the dependence between neighbouring days is
++    kept (drawing single days would give intervals that are too narrow).
++    """
++    d = np.asarray(difference, dtype=float)
++    n = len(d)
++    if n < block_days:
++        return np.nan, np.nan
++    rng = np.random.default_rng(seed)
++    n_blocks = int(np.ceil(n / block_days))
++    starts = rng.integers(0, n - block_days + 1, size=(n_boot, n_blocks))
++    index = (starts[:, :, None] + np.arange(block_days)).reshape(n_boot, -1)[:, :n]
++    means = d[index].mean(axis=1)
++    tail = (1 - level) / 2
++    low, high = np.quantile(means, [tail, 1 - tail])
++    return float(low), float(high)
++
++
++def holm(p_values) -> np.ndarray:
++    """Holm correction: adjusted p-values for several comparisons made at once."""
++    p = np.asarray(p_values, dtype=float)
++    order = np.argsort(p)
++    scaled = p[order] * (len(p) - np.arange(len(p)))
++    adjusted = np.empty_like(p)
++    adjusted[order] = np.minimum(np.maximum.accumulate(scaled), 1.0)
++    return adjusted
+diff --git a/tests/test_folds.py b/tests/test_folds.py
+new file mode 100644
+index 0000000..be76c4d
+--- /dev/null
++++ b/tests/test_folds.py
+@@ -0,0 +1,82 @@
++import numpy as np
++import pandas as pd
++import pytest
++
++from dayahead.folds import (
++    AcceptanceRule,
++    Candidate,
++    compare,
++    fold_scores,
++    run_fold,
++    save_run,
++    verdicts,
++)
++
++LEVELS = [0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95]
++OFFSETS = np.array([-16.45, -12.82, -6.74, 0.0, 6.74, 12.82, 16.45])
++CANDIDATES = (Candidate("old"), Candidate("new", reference="old"))
++
++
++def fake_results(bias_old: float, bias_new: float) -> dict:
++    """Three years of 60 days: the two models differ only in the bias of their forecasts."""
++    results = {}
++    for year in (2021, 2022, 2023):
++        index = pd.date_range(f"{year}-03-01", periods=60 * 24, freq="h", tz="UTC")
++        rng = np.random.default_rng(year)
++        actual = pd.Series(50 + rng.normal(0, 10, len(index)), index=index)
++        forecasts = {
++            name: pd.DataFrame(50 + bias + OFFSETS[None, :].repeat(len(index), 0),
++                               index=index, columns=LEVELS)
++            for name, bias in (("naive", 0.0), ("old", bias_old), ("new", bias_new))
++        }
++        results[year] = (actual, forecasts)
++    return results
++
++
++def decide(results):
++    rule = AcceptanceRule()
++    scores = fold_scores(results)
++    tests = compare(results, CANDIDATES, rule)
++    return scores, tests, verdicts(scores, tests, rule)
++
++
++def test_a_clearly_better_model_is_accepted():
++    _, tests, decision = decide(fake_results(bias_old=10, bias_new=0))
++
++    assert decision.loc[0, "accepted"]
++    assert decision.loc[0, "change_pct"] < 0
++    assert set(tests["period"]) == {"rule", "2021", "2022", "2023"}
++
++
++def test_a_worse_model_is_rejected():
++    _, _, decision = decide(fake_results(bias_old=0, bias_new=10))
++
++    assert not decision.loc[0, "accepted"]
++    assert not decision.loc[0, "significant"]
++
++
++def test_the_rule_needs_all_its_folds():
++    results = fake_results(0, 0)
++    del results[2022]
++    with pytest.raises(ValueError, match="2022"):
++        compare(results, CANDIDATES, AcceptanceRule())
++
++
++@pytest.mark.parametrize("year", [2025, 2026])
++def test_the_final_test_years_cannot_be_used(year):
++    with pytest.raises(ValueError, match="final test"):
++        run_fold(CANDIDATES, pd.Series(dtype=float), pd.DataFrame(), year)
++
++
++def test_a_saved_run_is_never_overwritten(tmp_path):
++    results = fake_results(10, 0)
++    scores, tests, decision = decide(results)
++    args = ("run1", {}, results, scores, tests, decision)
++    kwargs = {"root": tmp_path / "git", "local_root": tmp_path / "local"}
++
++    folder = save_run(*args, **kwargs)
++
++    assert (folder / "verdicts.csv").exists()
++    assert (tmp_path / "local" / "run1" / "fold_2021.parquet").exists()
++    with pytest.raises(FileExistsError):
++        save_run(*args, **kwargs)
+diff --git a/tests/test_significance.py b/tests/test_significance.py
+new file mode 100644
+index 0000000..62bc363
+--- /dev/null
++++ b/tests/test_significance.py
+@@ -0,0 +1,49 @@
++import numpy as np
++import pandas as pd
++import pytest
++
++from dayahead.significance import bootstrap_ci, daily_loss, diebold_mariano, holm
++
++
++def test_daily_loss_is_one_number_per_local_day():
++    # 23:00 UTC on 31 Dec is already 1 January in Berlin
++    index = pd.date_range("2023-12-31 22:00", periods=3, freq="h", tz="UTC")
++    actual = pd.Series([10.0, 20.0, 30.0], index=index)
++    quantiles = pd.DataFrame({0.5: [12.0, 21.0, 27.0]}, index=index)
++
++    mae = daily_loss(actual, quantiles, "mae")
++
++    assert list(mae) == pytest.approx([2.0, 2.0])
++    assert list(daily_loss(actual, quantiles, "pinball")) == pytest.approx([1.0, 1.0])
++
++
++def test_dm_finds_a_clear_difference_and_ignores_pure_noise():
++    rng = np.random.default_rng(0)
++    noise = rng.normal(0, 1, 365)
++
++    statistic, p_value = diebold_mariano(noise - 1.0)
++    assert statistic < 0 and p_value < 0.001
++    assert diebold_mariano(noise - noise.mean())[1] == pytest.approx(1.0)
++
++
++def test_dm_without_variation_or_data_is_undefined():
++    assert np.isnan(diebold_mariano(np.zeros(100))[1])
++    assert np.isnan(diebold_mariano([1.0, 2.0])[1])
++
++
++def test_dm_is_more_careful_when_days_depend_on_each_other():
++    rng = np.random.default_rng(1)
++    runs = np.repeat(rng.normal(0.3, 1, 52), 7)       # the same value for a whole week
++    assert diebold_mariano(runs, lags=7)[1] > diebold_mariano(runs, lags=0)[1]
++
++
++def test_bootstrap_interval_contains_the_mean_and_is_reproducible():
++    d = np.random.default_rng(2).normal(-2, 1, 200)
++    low, high = bootstrap_ci(d)
++
++    assert low < d.mean() < high < 0
++    assert bootstrap_ci(d) == (low, high)
++
++
++def test_holm_adjusts_in_order_of_the_p_values():
++    assert list(holm([0.04, 0.01, 0.03])) == pytest.approx([0.06, 0.03, 0.06])

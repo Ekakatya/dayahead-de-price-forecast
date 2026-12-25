@@ -1,0 +1,52 @@
+{
+  "run": "stage1_v01_v04",
+  "commit": "45afcbf+dirty",
+  "train_start": "2019-01-08",
+  "folds": [
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "candidates": [
+    {
+      "name": "v01_baseline",
+      "target_transform": null,
+      "feature_set": "base",
+      "calibrate": false,
+      "reference": null
+    },
+    {
+      "name": "v02_conformal",
+      "target_transform": null,
+      "feature_set": "base",
+      "calibrate": true,
+      "reference": "v01_baseline"
+    },
+    {
+      "name": "v03_asinh",
+      "target_transform": "asinh",
+      "feature_set": "base",
+      "calibrate": true,
+      "reference": "v02_conformal"
+    },
+    {
+      "name": "v04_robust",
+      "target_transform": "asinh",
+      "feature_set": "robust",
+      "calibrate": true,
+      "reference": "v03_asinh"
+    }
+  ],
+  "rule": {
+    "folds": [
+      2021,
+      2022,
+      2023
+    ],
+    "alpha": 0.05,
+    "min_folds_better": 2,
+    "max_fold_worsening": 0.02,
+    "max_coverage_loss": 0.02
+  }
+}

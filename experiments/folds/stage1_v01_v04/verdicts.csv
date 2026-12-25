@@ -1,0 +1,4 @@
+model,reference,change_pct,p_holm,significant,enough_folds_better,no_bad_fold,coverage_kept,accepted
+v02_conformal,v01_baseline,-40.6524,8.12368e-08,True,True,True,True,True
+v03_asinh,v02_conformal,7.48476,8.04991e-06,False,False,False,True,False
+v04_robust,v03_asinh,-1.50169,0.00252018,True,True,True,True,True
