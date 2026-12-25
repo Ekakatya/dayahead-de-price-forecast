@@ -6,10 +6,11 @@ conclusions are in the `notes.md` of each version.
 | Version | What | MAE | pinball | cover50 | cover90 | compared with | DM p | verdict |
 |---|---|---|---|---|---|---|---|---|
 | v01_baseline | first quantile LightGBM, 22 features, default settings | 14.15 | 4.412 | 0.405 | 0.821 | - | n/a | accepted |
-| v02_conformal | v01 plus rolling calibration | 13.81 | 4.279 | 0.484 | 0.880 | v01_baseline | n/a | accepted |
-| v03_asinh | LightGBM on asinh target, with rolling calibration | 13.66 | 4.205 | 0.488 | 0.880 | v02_conformal | n/a | accepted |
+| v02_conformal | v01 plus rolling calibration | 13.81 | 4.279 | 0.484 | 0.880 | v01_baseline | 0.002 | accepted |
+| v03_asinh | LightGBM on asinh target, with rolling calibration | 13.66 | 4.205 | 0.488 | 0.880 | v02_conformal | 0.037 | accepted |
+| v04_robust | v03 plus robust price-history features | 13.45 | 4.154 | 0.477 | 0.874 | v03_asinh | 0.152 | accepted |
 
-Current champion: **v03_asinh**
+Current champion: **v04_robust**
 
 ## v01_baseline
 
@@ -47,3 +48,17 @@ Current champion: **v03_asinh**
 - PASS: cover50 0.488 in [0.47, 0.53]
 - PASS: cover90 0.880 in [0.87, 0.93]
 - PASS: RMSE change +2.3%
+
+## v04_robust
+
+- PASS: beats naive on MAE: 13.445 vs 27.832
+- PASS: beats seasonal_naive on MAE: 13.445 vs 32.796
+- PASS: beats naive_q on MAE: 13.445 vs 27.974
+- PASS: beats naive_q on pinball: 4.154 vs 9.043
+- PASS: beats seasonal_naive_q on MAE: 13.445 vs 33.086
+- PASS: beats seasonal_naive_q on pinball: 4.154 vs 10.615
+- PASS: pinball below champion: 4.154 vs 4.205
+- PASS: MAE not above champion: 13.445 vs 13.664
+- PASS: cover50 0.477 in [0.47, 0.53]
+- PASS: cover90 0.874 in [0.87, 0.93]
+- PASS: RMSE change -1.8%
