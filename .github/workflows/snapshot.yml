@@ -19,12 +19,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e .
-      - name: Record tomorrow's forecasts
+      - name: Check the data and record tomorrow's forecasts
         shell: bash
         env:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
         run: python scripts/snapshot_forecasts.py | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: snapshot-${{ github.run_id }}
           path: local_data/snapshots/

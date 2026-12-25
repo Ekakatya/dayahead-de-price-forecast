@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 from entsoe.exceptions import NoMatchingDataError
 
-from dayahead import config, data, sources, storage
+from dayahead import config, data, monitoring, sources, storage
 from dayahead.config import LOCAL_TZ
 
 OVERLAP_DAYS = 7     # downloaded again every time, to catch corrections
@@ -108,7 +108,7 @@ def update(source: Source, snapshot_dir: Path, full: bool, now: pd.Timestamp) ->
                 result["tomorrow rows"] = save_snapshot(new, source.name, snapshot_dir, now)
     except Exception as error:   # any source may fail in its own way; the rest must still run
         result["status"] = "ERROR"
-        result["message"] = f"{type(error).__name__}: {error}"
+        result["message"] = monitoring.redact(f"{type(error).__name__}: {error}")
     result["last date"] = last_date(source)     # of the cache, also after a failure
     return result
 
