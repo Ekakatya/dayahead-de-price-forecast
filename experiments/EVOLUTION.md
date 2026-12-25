@@ -9,8 +9,9 @@ conclusions are in the `notes.md` of each version.
 | v02_conformal | v01 plus rolling calibration | 13.81 | 4.279 | 0.484 | 0.880 | v01_baseline | 0.002 | accepted |
 | v03_asinh | LightGBM on asinh target, with rolling calibration | 13.66 | 4.205 | 0.488 | 0.880 | v02_conformal | 0.037 | accepted |
 | v04_robust | v03 plus robust price-history features | 13.45 | 4.154 | 0.477 | 0.874 | v03_asinh | 0.152 | accepted |
+| v05_fuel | v04 plus TTF and CO2 | 13.27 | 4.048 | 0.479 | 0.874 | v04_robust | 0.002 | accepted |
 
-Current champion: **v04_robust**
+Current champion: **v05_fuel**
 
 ## v01_baseline
 
@@ -62,3 +63,14 @@ Current champion: **v04_robust**
 - PASS: cover50 0.477 in [0.47, 0.53]
 - PASS: cover90 0.874 in [0.87, 0.93]
 - PASS: RMSE change -1.8%
+
+## v05_fuel
+
+- PASS: beats naive on MAE: 13.269 vs 27.832
+- PASS: beats naive_q on MAE: 13.269 vs 27.974
+- PASS: beats naive_q on pinball: 4.048 vs 9.043
+- PASS: pinball below champion: 4.048 vs 4.154
+- PASS: MAE not above champion: 13.269 vs 13.445
+- PASS: cover50 0.479 in [0.47, 0.53]
+- PASS: cover90 0.874 in [0.87, 0.93]
+- PASS: RMSE change +1.1%

@@ -59,6 +59,10 @@ ROBUST_FEATURE_COLUMNS = [
 ]
 ALL_FEATURE_COLUMNS = FEATURE_COLUMNS + ROBUST_FEATURE_COLUMNS
 
+# Fuel and carbon prices (from v05). They are present only if the fundamentals were passed through
+# sources.add_fuel_features, which enforces their cut-off.
+FUEL_FEATURE_COLUMNS = ["ttf_last", "ttf_change_5d", "co2_last"]
+
 
 @cache
 def _german_holidays(year: int) -> frozenset:
@@ -155,7 +159,11 @@ def build_features(
     features["is_public_holiday"] = int(day in _german_holidays(day.year))
     features["is_dst_day"] = int(len(index) != 24)
 
-    return features[ALL_FEATURE_COLUMNS]
+    extra = [c for c in FUEL_FEATURE_COLUMNS if c in forecast]
+    for column in extra:
+        features[column] = forecast[column]
+
+    return features[ALL_FEATURE_COLUMNS + extra]
 
 
 def make_dataset(

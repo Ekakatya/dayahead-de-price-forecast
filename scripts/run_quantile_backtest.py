@@ -27,13 +27,14 @@ from dayahead.config import (
     PRICES_PATH,
 )
 from dayahead.experiments import save_experiment
-from dayahead.features import ALL_FEATURE_COLUMNS, FEATURE_COLUMNS
+from dayahead.features import ALL_FEATURE_COLUMNS, FEATURE_COLUMNS, FUEL_FEATURE_COLUMNS
 from dayahead.models import (
     HistoricalErrorQuantiles,
     QuantileLightGBM,
     RollingCalibration,
     naive,
 )
+from dayahead.sources import FUELS_PATH, add_fuel_features
 from dayahead.validation import run_quantile_backtest, score_quantiles
 
 TRAIN = ("2019-01-08", "2023-12-31")
@@ -45,9 +46,10 @@ parser.add_argument("description", help="one line: what this version is")
 parser.add_argument("--target-transform", choices=["asinh"], help="train on transformed prices")
 parser.add_argument(
     "--feature-set",
-    choices=["base", "robust"],
+    choices=["base", "robust", "fuel"],
     default="base",
-    help="base = the 22 features of v01-v03; robust = plus 4 robust price-history features",
+    help="base = the 22 features of v01-v03; robust = plus 4 robust price-history features; "
+    "fuel = robust plus TTF and CO2",
 )
 parser.add_argument("--calibrate", action="store_true", help="add the rolling calibration")
 args = parser.parse_args()
@@ -59,7 +61,13 @@ prices = pd.read_parquet(PRICES_PATH)["price_eur_mwh"]
 fundamentals = pd.read_parquet(FUNDAMENTALS_PATH)
 
 print(f"Training the quantile LightGBM on {TRAIN[0]} -> {TRAIN[1]} ...")
-feature_columns = ALL_FEATURE_COLUMNS if args.feature_set == "robust" else FEATURE_COLUMNS
+feature_columns = {
+    "base": FEATURE_COLUMNS,
+    "robust": ALL_FEATURE_COLUMNS,
+    "fuel": ALL_FEATURE_COLUMNS + FUEL_FEATURE_COLUMNS,
+}[args.feature_set]
+if args.feature_set == "fuel":
+    fundamentals = add_fuel_features(fundamentals, pd.read_parquet(FUELS_PATH))
 lightgbm = QuantileLightGBM(
     fundamentals, target_transform=args.target_transform, feature_columns=feature_columns
 )
