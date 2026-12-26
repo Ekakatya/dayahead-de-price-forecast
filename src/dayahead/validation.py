@@ -57,6 +57,8 @@ def run_quantile_backtest(
     actuals, forecasts = [], {model.name: [] for model in models}
     for date in pd.date_range(start, end, freq="D"):
         day = date.strftime("%Y-%m-%d")
+        if date.day == 1:
+            print(day, flush=True)
         index = day_hours(day)
         known = prices.iloc[: prices.index.searchsorted(index[0])]
         actuals.append(prices.reindex(index))
