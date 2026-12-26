@@ -20,6 +20,7 @@ from dayahead.config import (
     ROOT,
 )
 from dayahead.data import day_hours
+from dayahead.final import update_final
 from dayahead.live import Live
 from dayahead.report import write_report
 
@@ -70,6 +71,7 @@ for name, status in statuses.items():
     print(f"  {name}: {status}")
 append("runs.csv", [{"run_at": checked, "delivery_day": delivery, "model": m, "status": s}
                     for m, s in statuses.items()])
+update_final(live.journal, folder / "final.csv")
 write_report(live.journal, prices, folder)
 print(f"Report: {folder / 'README.md'}")
 sys.exit(1 if any(s.startswith("failed") for s in statuses.values()) else 0)
