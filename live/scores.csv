@@ -1,0 +1,7 @@
+delivery_day,model,on_time,MAE,pinball,cover90
+2026-12-27,lear,False,18.66,6.296,1.0
+2026-12-27,lear_nw,False,44.053,12.908,0.75
+2026-12-27,lgbm_nw,False,35.755,9.924,1.0
+2026-12-27,lgbm_v04,False,10.317,4.127,1.0
+2026-12-27,lgbm_v05,False,13.736,4.741,1.0
+2026-12-27,naive_q,False,43.511,14.272,0.792
