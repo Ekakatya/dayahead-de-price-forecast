@@ -1,0 +1,7 @@
+run_at,delivery_day,model,status
+2026-12-26 23:16,2026-12-28,naive_q,stored
+2026-12-26 23:16,2026-12-28,lear_nw,skipped: forecasts for the delivery day not published
+2026-12-26 23:16,2026-12-28,lgbm_nw,skipped: forecasts for the delivery day not published
+2026-12-26 23:16,2026-12-28,lear,skipped: forecasts for the delivery day not published
+2026-12-26 23:16,2026-12-28,lgbm_v04,skipped: forecasts for the delivery day not published
+2026-12-26 23:16,2026-12-28,lgbm_v05,skipped: forecasts for the delivery day not published

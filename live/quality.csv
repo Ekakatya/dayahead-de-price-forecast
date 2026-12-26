@@ -1,0 +1,6 @@
+checked_at,source,last date,"age, days",missing h,incomplete h,status,note
+2026-12-26 23:16,prices,2026-12-27,-,0,0,OK,
+2026-12-26 23:16,load,2026-12-27,-,24,0,FAIL,24 h missing on 2026-12-28
+2026-12-26 23:16,wind_solar,2026-12-27,-,24,0,FAIL,24 h missing on 2026-12-28
+2026-12-26 23:16,ttf,2026-12-24,3,-,-,OK,
+2026-12-26 23:16,co2,2026-12-14,13,-,-,OK,
