@@ -19,3 +19,4 @@ local_data/
 
 #info
 *.egg-info/
+site/

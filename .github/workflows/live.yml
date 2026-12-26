@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: daily-forecast
@@ -17,6 +19,9 @@ jobs:
   forecast:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -45,3 +50,13 @@ jobs:
           git commit -m "Daily forecast"
           git pull --rebase
           git push
+      - name: Build the dashboard
+        if: ${{ !cancelled() }}
+        run: python scripts/build_dashboard.py
+      - uses: actions/upload-pages-artifact@v3
+        if: ${{ !cancelled() }}
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deploy
+        if: ${{ !cancelled() }}

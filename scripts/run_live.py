@@ -11,7 +11,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from dayahead import pipeline, sources, storage
+from dayahead import monitoring, pipeline, sources, storage
 from dayahead.config import (
     FUNDAMENTALS_PATH,
     LOCAL_DATA_DIR,
@@ -33,6 +33,27 @@ for source in pipeline.default_sources():
     print(f"  {source.name}: {result['status']} {result['message']}", flush=True)
 pipeline.build_hourly()
 
+folder = ROOT / "live"
+folder.mkdir(exist_ok=True)
+checked = f"{now:%Y-%m-%d %H:%M}"
+
+
+def append(name: str, rows: list[dict]) -> None:
+    path = folder / name
+    pd.DataFrame(rows).to_csv(path, mode="a", header=not path.exists(), index=False)
+
+
+# the state of the data at the time of this run, saved before any model can fail
+quality = []
+for source in pipeline.default_sources():
+    cached = storage.read(source.path)
+    frame = None
+    if cached is not None and set(source.columns) <= set(cached.columns):
+        frame = cached[source.columns]
+    row = monitoring.check(source.name, frame, now.tz_convert(LOCAL_TZ).normalize())
+    quality.append({"checked_at": checked, **row})
+append("quality.csv", quality)
+
 prices = pd.read_parquet(PRICES_PATH)["price_eur_mwh"]
 if prices.reindex(day_hours(f"{today:%Y-%m-%d}")).isna().any():
     sys.exit("Today's prices are incomplete, no forecast is made.")
@@ -42,12 +63,13 @@ if fuels is None:
     fuels = pd.DataFrame({"ttf": np.nan, "co2": np.nan}, index=pd.DatetimeIndex([today]))
 fundamentals = sources.add_fuel_features(fundamentals, fuels.reindex(columns=["ttf", "co2"]))
 
-folder = ROOT / "live"
 live = Live(prices, fundamentals, LOCAL_DATA_DIR / "live_models", folder / "journal")
 print(f"Forecasting {delivery} ...", flush=True)
 statuses = live.forecast(delivery, now, clock=lambda: pd.Timestamp.now(tz="UTC"))
 for name, status in statuses.items():
     print(f"  {name}: {status}")
+append("runs.csv", [{"run_at": checked, "delivery_day": delivery, "model": m, "status": s}
+                    for m, s in statuses.items()])
 write_report(live.journal, prices, folder)
 print(f"Report: {folder / 'README.md'}")
 sys.exit(1 if any(s.startswith("failed") for s in statuses.values()) else 0)
