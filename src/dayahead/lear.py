@@ -39,12 +39,12 @@ class LEAR:
     name = "lear_q"
 
     def __init__(self, fundamentals: pd.DataFrame, calibration_days: int = 728,
-                 error_days: int = 90, min_errors: int = 30, quantiles: tuple = QUANTILES):
-        renewables = fundamentals[["solar_mw", "wind_onshore_mw", "wind_offshore_mw"]]
-        self.exogenous = [
-            by_day(fundamentals["load_forecast_mw"]),
-            by_day(renewables.sum(axis=1, min_count=3)),
-        ]
+                 error_days: int = 90, min_errors: int = 30, quantiles: tuple = QUANTILES,
+                 use_renewables: bool = True):
+        self.exogenous = [by_day(fundamentals["load_forecast_mw"])]
+        if use_renewables:
+            renewables = fundamentals[["solar_mw", "wind_onshore_mw", "wind_offshore_mw"]]
+            self.exogenous.append(by_day(renewables.sum(axis=1, min_count=3)))
         self.calibration_days = calibration_days
         self.error_days = error_days
         self.min_errors = min_errors

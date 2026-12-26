@@ -172,6 +172,10 @@ class QuantileLightGBM:
     def fit(self, prices: pd.Series, start: str, end: str) -> "QuantileLightGBM":
         """Train on all hours of the local days from `start` to `end` (inclusive)."""
         dataset = make_dataset(prices, self.fundamentals, start, end, columns=self.feature_columns)
+        return self.fit_table(dataset)
+
+    def fit_table(self, dataset: pd.DataFrame) -> "QuantileLightGBM":
+        """Train on an already built table with the feature columns and `price`."""
         features, label = dataset[self.feature_columns], dataset["price"]
         target = label
         if self.target_transform == "asinh":
@@ -268,6 +272,10 @@ class RollingCalibration:
         self.window_days = window_days
         self.min_days = min_days
         self._cache = {}
+
+    def remember(self, day: str, forecast: pd.DataFrame) -> None:
+        """Use a forecast that was stored earlier instead of making it again."""
+        self._cache[day] = forecast
 
     def _base_forecast(self, prices: pd.Series, day: str) -> pd.DataFrame:
         """Forecast of the base model for `day`, made with the prices known before that day."""
