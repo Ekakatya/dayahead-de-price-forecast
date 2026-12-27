@@ -56,7 +56,8 @@ td,th{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;white
 .c{position:relative;height:380px}.c.small{height:240px}
 [hidden]{display:none!important}
 details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600}
-.row{display:grid;grid-template-columns:260px 80px 130px 1fr;gap:12px;align-items:center;
+small{display:block;font-size:12px;line-height:1.4}
+.row{display:grid;grid-template-columns:minmax(0,520px) 80px 130px 1fr;gap:12px;align-items:center;
   padding:10px 4px}.row .pill{text-align:center}.mute{color:var(--mute);font-weight:400}
 details>div.row{padding-left:28px;font-size:13px}
 @media (max-width:700px){.row{grid-template-columns:1fr 80px}}
@@ -188,11 +189,33 @@ function node(parent, tag, text, cls){
 }
 function line(parent, tag, name, rows, extra){
   const r = rate(rows), box = node(parent, tag, undefined, "row");
-  node(box, "span", name);
+  const title = node(box, "span", name);
+  if(tag === "summary" && tests_about[name]) node(title, "small", tests_about[name], "mute");
   node(box, "span", r.text, "pill " + r.cls);
   node(box, "span", r.count + " passed", "mute");
   if(extra) node(box, "span", extra, "mute");
 }
+const tests_about = {
+  "completeness": "All expected values of the day are there, 15-minute resolution. "
+    + "WARN below 100%, FAIL below 95%.",
+  "duplicates and time grid": "No time stamp appears twice and all lie on the 15-minute grid.",
+  "physical bounds": "No impossible values: load above 0, wind and solar not negative, "
+    + "no solar at night, prices between -500 and 4000.",
+  "stuck values": "The same non-zero value does not repeat for hours. WARN from 6 h, "
+    + "FAIL above 12 h.",
+  "jump against last week": "Daily mean load compared with a week earlier. WARN above 15%, "
+    + "FAIL above 30%. Holidays can trigger it.",
+  "freshness": "Age of the last gas and CO2 price. PASS up to 4 days (gas) or 7 days (CO2), "
+    + "FAIL above 10 or 35 days.",
+  "revisions": "How much ENTSO-E changed forecasts after we first saw them. WARN above 5% "
+    + "(load) or 20% (wind, solar).",
+  "all hours forecast": "The issued forecast has quantiles for every hour of the delivery day.",
+  "quantile order": "Lower quantiles are never above higher ones.",
+  "made in time": "Forecast issued before the 12:00 auction. WARN in the last 30 minutes.",
+  "final equals journal": "The issued forecast is identical to the stored model output.",
+  "variant choice": "The best model variant was used. WARN: a fallback without some data.",
+  "training date": "The weekly model was trained up to the expected Sunday, not on later data."
+};
 function validation(rows){
   for(const block of ["data","implementation"]){
     const box = $("sum_" + block);
