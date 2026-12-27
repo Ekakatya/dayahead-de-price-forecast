@@ -11,7 +11,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from dayahead import monitoring, pipeline, sources, storage
+from dayahead import checks, monitoring, pipeline, sources, storage
 from dayahead.config import (
     FUNDAMENTALS_PATH,
     LOCAL_DATA_DIR,
@@ -88,5 +88,9 @@ cutoffs |= {"lear": "refitted daily", "lear_nw": "refitted daily"}
 save_versions(folder / "versions.csv", now, delivery, statuses, cutoffs, fuels, commit)
 update_final(live.journal, folder / "final.csv")
 write_report(live.journal, prices, folder)
+frames = {"prices": storage.read(RAW_PRICES_PATH), "load": storage.read(RAW_LOAD_PATH),
+          "wind_solar": storage.read(RAW_WIND_SOLAR_PATH)}
+checks.archive(checks.all_checks(folder, frames, storage.read(sources.FUELS_PATH), today),
+               folder / "checks.csv")
 print(f"Report: {folder / 'README.md'}")
 sys.exit(1 if any(s.startswith("failed") for s in statuses.values()) else 0)

@@ -58,7 +58,8 @@ td,th{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;white
 </style></head><body>
 <header><h1>⚡ Day-ahead price monitor · Germany</h1><p id="stamp"></p>
 <div class="tabs"><button data-tab="models" class="on">Forecasts</button>
-<button data-tab="data">Data quality</button></div></header><main>
+<button data-tab="data">Data quality</button>
+<button data-tab="checks">Validation</button></div></header><main>
 <div class="bar"><div class="seg" id="modes">
 <button data-mode="before" class="on">Before the auction</button>
 <button data-mode="after">With wind and solar</button></div>
@@ -74,7 +75,14 @@ td,th{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;white
 <div id="data" hidden>
 <section><h2>Source availability per check (UTC)</h2><div class="t" id="matrix"></div></section>
 <section><h2>Check details</h2><div class="t" id="quality"></div></section>
-<section><h2>Model runs</h2><div class="t" id="runs"></div></section></div></main>
+<section><h2>Model runs</h2><div class="t" id="runs"></div></section></div>
+<div id="checks" hidden>
+<section><h2>Data quality tests: share of days in the selected period</h2>
+<div class="t" id="sum_data"></div></section>
+<section><h2>Implementation tests: share of days in the selected period</h2>
+<div class="t" id="sum_implementation"></div></section>
+<section><h2>Results by day</h2><p><label><input type="checkbox" id="every"> show passed tests too
+</label></p><div class="t" id="days"></div></section></div></main>
 <script>
 const D = __DATA__;
 const colors = {actual:"#8b93a7",naive:"#38bdf8",LEAR:"#f97316",LightGBM:"#6366f1"};
@@ -83,7 +91,8 @@ const about = {before:"Only forecasts made before 12:00 German time. Without win
   after:"Variants with wind and solar, usually made after the auction: not tradable."};
 let mode = "before";
 const $ = id => document.getElementById(id), charts = {};
-const word = {OK:["available","ok"], WARN:["available, gaps","warn"], FAIL:["missing","fail"]};
+const word = {OK:["available","ok"], WARN:["available, gaps","warn"], FAIL:["missing","fail"],
+  PASS:["PASS","ok"]};
 function table(id, rows){
   const box = $(id); box.textContent = "";
   if(!rows.length){box.textContent = "No data for this period."; return;}
@@ -91,7 +100,9 @@ function table(id, rows){
   const add = (cells, tag) => { const tr = t.insertRow(); for(const v of cells){
     const c = tr.appendChild(document.createElement(tag)); const w = word[v];
     const e = w ? c.appendChild(document.createElement("span")) : c;
-    e.textContent = w ? w[0] : v ?? "-"; if(w) e.className = "pill " + w[1]; } };
+    const raw = id !== "matrix" && (v === "WARN" || v === "FAIL");
+    e.textContent = w ? (raw ? v : w[0]) : v ?? "-";
+    if(w) e.className = "pill " + w[1]; } };
   add(Object.keys(rows[0]), "th"); rows.forEach(r => add(Object.values(r), "td"));
 }
 function chart(id, labels, series, band){
@@ -158,9 +169,29 @@ function draw(){
   table("matrix", Object.values(seen).reverse());
   table("quality", [...checks].reverse());
   table("runs", D.runs.filter(r => inside(r.run_at.slice(0,10))).reverse());
+  validation(D.checks.filter(r => inside(r.day)));
 }
+function validation(rows){
+  for(const block of ["data","implementation"]){
+    const groups = {};
+    rows.filter(r => r.block === block).forEach(r =>
+      (groups[r.test + "|" + r.source] ??= []).push(r));
+    table("sum_" + block, Object.values(groups).map(g => {
+      const n = s => g.filter(r => r.status === s).length;
+      const last = g.filter(r => r.status !== "PASS").sort((a,b) => a.day < b.day ? 1 : -1)[0];
+      return {test:g[0].test, source:g[0].source, "days":g.length,
+        "passed":(100 * n("PASS") / g.length).toFixed(1) + "%", "warn days":n("WARN"),
+        "fail days":n("FAIL"),
+        "last problem":last ? last.day + ": " + last.detail : "-"};
+    }));
+  }
+  table("days", rows.filter(r => $("every").checked || r.status !== "PASS")
+    .sort((a,b) => a.day < b.day ? 1 : -1));
+}
+$("every").onchange = draw;
 function period(days){
-  const all = [...D.hours.map(h => h.slice(0,10)), ...D.quality.map(r => r.checked_at.slice(0,10))]
+  const all = [...D.hours.map(h => h.slice(0,10)), ...D.quality.map(r => r.checked_at.slice(0,10)),
+    ...D.checks.map(r => r.day)]
     .sort();
   if(!all.length) return;
   const last = all[all.length-1], start = new Date(last + "T00:00:00Z");
@@ -194,7 +225,8 @@ def _read(path: Path) -> pd.DataFrame:
     return pd.read_csv(path) if path.exists() else pd.DataFrame()
 
 
-def build(folder: Path, prices: pd.Series, target: Path) -> None:
+def build(folder: Path, prices: pd.Series, target: Path,
+          checks: pd.DataFrame | None = None) -> None:
     """folder: live/ with journal, quality.csv and runs.csv. target: the HTML file."""
     quality, runs = _read(folder / "quality.csv"), _read(folder / "runs.csv")
     journal = read_journal(folder / "journal")
@@ -202,6 +234,7 @@ def build(folder: Path, prices: pd.Series, target: Path) -> None:
     data = {"built": f"{pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%M}",
             "quality": [] if quality.empty else _records(quality),
             "runs": [] if runs.empty else _records(runs),
+            "checks": [] if checks is None or checks.empty else _records(checks),
             "hours": [], "modes": {}}
     index = pd.DatetimeIndex(sorted(live["hour_utc"].unique()), tz="UTC") if len(live) else []
     if len(live):
