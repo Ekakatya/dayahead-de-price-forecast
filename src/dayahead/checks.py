@@ -1,6 +1,6 @@
 """Validation checks per day: data quality (raw caches) and implementation (live/ files).
 
-Every row: day, block, test, source, status (PASS / WARN / FAIL), value, detail.
+Every row: day, block, test, source, status (PASS / FAIL), value, detail.
 The thresholds are set here, in one place.
 """
 
@@ -17,7 +17,7 @@ from dayahead.live import Q_COLUMNS, read_journal, train_cutoff
 
 DAYS = 90
 HOURLY = {"prices": 0, "load": 1, "wind_solar": 1}     # last day to check, counted from today
-FRESHNESS = {"ttf": (4, 10), "co2": (7, 35)}           # age in days: PASS up to, FAIL above
+FRESHNESS = {"ttf": 10, "co2": 35}                     # largest allowed age in days
 NIGHT_HOURS = (23, 0, 1, 2, 3)
 
 
@@ -26,8 +26,8 @@ def _row(day, block, test, source, status, value, detail):
             "value": value, "detail": detail}
 
 
-def _level(value: float, passed: float, warned: float) -> str:
-    return "PASS" if value <= passed else "WARN" if value <= warned else "FAIL"
+def _status(ok) -> str:
+    return "PASS" if ok else "FAIL"
 
 
 def _longest_run(series: pd.Series) -> tuple[float, float, pd.Timestamp | None]:
@@ -72,7 +72,7 @@ def hourly_checks(source: str, frame: pd.DataFrame, day: str) -> list[dict]:
     detail = f"{column}: {got} of {expected} values"
     if len(lost):
         detail += f", gaps {_local(lost.index[0])}-{_local(lost.index[-1])}"
-    add("completeness", "PASS" if share == 100 else "WARN" if share >= 95 else "FAIL",
+    add("completeness", _status(share >= 95),
         f"{share:.1f}%", detail)
     if part.dropna(how="all").empty:
         return rows
@@ -80,23 +80,20 @@ def hourly_checks(source: str, frame: pd.DataFrame, day: str) -> list[dict]:
     repeated = part.index.duplicated(keep=False)
     conflicting = int(part[repeated].groupby(level=0).nunique().gt(1).any(axis=1).sum())
     off_grid = int(((part.index.minute % 15 != 0) | (part.index.second != 0)).sum())
-    status = "FAIL" if conflicting or off_grid else "WARN" if repeated.any() else "PASS"
+    status = _status(not repeated.any() and not off_grid)
     add("duplicates and time grid", status, int(repeated.sum()) + off_grid,
         f"{int(repeated.sum())} duplicated, {conflicting} conflicting, {off_grid} off grid")
 
     if source == "prices":
         bad = part[(part < -500) | (part > 4000)].stack().dropna()
-        status = "WARN" if len(bad) else "PASS"
     elif source == "load":
         bad = part[part <= 0].stack().dropna()
-        status = "FAIL" if len(bad) else "PASS"
     else:
         bad = part[part < 0].stack().dropna()
-        status = "FAIL" if len(bad) else "PASS"
-        if status == "PASS" and "solar_mw" in part:
+        if bad.empty and "solar_mw" in part:
             night = part.index.tz_convert(LOCAL_TZ).hour.isin(NIGHT_HOURS)
             bad = part.loc[night & (part["solar_mw"] > 50), ["solar_mw"]].stack().dropna()
-            status = "WARN" if len(bad) else "PASS"
+    status = _status(bad.empty)
     detail = f"0 violations in {int(part.count().sum())} values"
     if len(bad):
         worst = bad.abs().idxmax()
@@ -107,7 +104,7 @@ def hourly_checks(source: str, frame: pd.DataFrame, day: str) -> list[dict]:
     length, value, since, column = max(runs, key=lambda item: item[0])
     detail = "no repeated values" if since is None else (
         f"{column}: {value:.0f} repeated {length:g} h from {_local(since)}")
-    add("stuck values", "PASS" if length < 6 else "WARN" if length <= 12 else "FAIL",
+    add("stuck values", _status(length <= 12),
         f"{length:g} h", detail)
 
     if source == "load":
@@ -116,7 +113,7 @@ def hourly_checks(source: str, frame: pd.DataFrame, day: str) -> list[dict]:
         if not week.dropna().empty:
             now, before = part.iloc[:, 0].mean(), week.iloc[:, 0].mean()
             change = 100 * (now / before - 1)
-            add("jump against last week", _level(abs(change), 15, 30), f"{change:+.1f}%",
+            add("jump against last week", _status(abs(change) <= 30), f"{change:+.1f}%",
                 f"daily mean {now:.0f} MW, a week earlier {before:.0f} MW")
     return rows
 
@@ -127,9 +124,9 @@ def freshness_check(source: str, series: pd.Series, day: str) -> dict:
     if known.empty:
         return _row(day, "data", "freshness", source, "FAIL", "-", "no value before this day")
     age = (pd.Timestamp(day) - known.index.max()).days
-    passed, warned = FRESHNESS[source]
-    return _row(day, "data", "freshness", source, _level(age, passed, warned), f"{age} d",
-                f"last value {known.index.max():%Y-%m-%d}, limit {warned} days")
+    limit = FRESHNESS[source]
+    return _row(day, "data", "freshness", source, _status(age <= limit), f"{age} d",
+                f"last value {known.index.max():%Y-%m-%d}, limit {limit} days")
 
 
 def revision_checks(inputs: pd.DataFrame) -> list[dict]:
@@ -148,7 +145,7 @@ def revision_checks(inputs: pd.DataFrame) -> list[dict]:
         change = (group["last"] - group["first"]).abs()
         share = 100 * change.sum() / max(group["first"].abs().sum(), 1e-9)
         limit = 5 if series.startswith("load") else 20
-        rows.append(_row(day, "data", "revisions", series, "PASS" if share <= limit else "WARN",
+        rows.append(_row(day, "data", "revisions", series, _status(share <= limit),
                          f"{share:.1f}%", f"{int((group['nunique'] > 1).sum())} values changed, "
                          f"largest {change.max():.0f} MW"))
     return rows
@@ -200,14 +197,12 @@ def implementation_checks(folder: Path) -> list[dict]:
 
             crossing = float((-own[Q_COLUMNS].diff(axis=1).iloc[:, 1:]).max().max())
             crossing = max(crossing, 0.0)
-            add("quantile order", "PASS" if crossing == 0 else _level(crossing, 0.01, 0.01),
+            add("quantile order", _status(crossing <= 0.01),
                 f"{crossing:.3f}", "largest crossing, EUR/MWh")
 
             issued = pd.Timestamp(own["issued_at_utc"].max(), tz="UTC").tz_convert(LOCAL_TZ)
             deadline = (pd.Timestamp(day) - pd.Timedelta(hours=12)).tz_localize(LOCAL_TZ)
-            status = ("PASS" if issued < deadline - pd.Timedelta(minutes=30)
-                      else "WARN" if issued < deadline else "FAIL")
-            add("made in time", status, f"{issued:%d.%m %H:%M}",
+            add("made in time", _status(issued < deadline), f"{issued:%d.%m %H:%M}",
                 f"deadline {deadline:%d.%m %H:%M}")
 
             stored = journal[(journal["delivery_day"] == day) & (journal["model"] == variant)]
@@ -219,19 +214,16 @@ def implementation_checks(folder: Path) -> list[dict]:
             in_time = set(journal.loc[(journal["delivery_day"] == day)
                                       & journal["on_time"].astype(bool), "model"])
             better = [v for v in variants[:variants.index(variant)] if v in in_time]
-            status = "FAIL" if better else "PASS" if variant == variants[0] else "WARN"
-            add("variant choice", status, variant,
+            add("variant choice", _status(not better), variant,
                 f"not used although in time: {better[0]}" if better else
-                "best variant" if status == "PASS" else "fallback variant")
+                "best variant" if variant == variants[0] else "fallback variant")
 
             if variant.startswith("lgbm") and not versions.empty:
                 match = versions[(versions["delivery_day"] == day)
                                  & (versions["model"] == variant)]
                 if len(match):
                     trained, wanted = str(match["trained_up_to"].iloc[0]), train_cutoff(day)
-                    status = ("PASS" if trained == wanted
-                              else "WARN" if trained < wanted else "FAIL")
-                    add("training date", status, trained, f"expected {wanted}")
+                    add("training date", _status(trained == wanted), trained, f"expected {wanted}")
     return rows
 
 

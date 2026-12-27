@@ -58,10 +58,23 @@ td,th{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;white
 table.tests td{white-space:normal;vertical-align:middle}
 table.tests td:first-child{width:230px}table.tests td:nth-child(3){width:170px;white-space:nowrap}
 table.tests td:last-child{width:80px}td.about{color:var(--mute);font-size:13px}
-table.tests tr{cursor:pointer}tr.child{background:#8881;font-size:13px;cursor:default}
+table.tests tr{cursor:pointer}
+.light{font-size:16px;color:inherit;margin:8px 0}
+tr.child{background:#8881;font-size:13px;cursor:default}
 tr.child td:first-child{padding-left:32px}
 button.open{font:600 14px inherit;font-family:inherit;color:inherit;background:none;border:0;
   padding:0;cursor:pointer;text-align:left}
+#overview{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.lamp{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:40px;
+  background:linear-gradient(160deg,#2b3142,#12151e);box-shadow:0 10px 30px #0004}
+.lamp i{width:46px;height:46px;border-radius:50%;background:var(--l);opacity:.14}
+.lamp i.lit{opacity:1;box-shadow:0 0 24px 4px var(--l),inset 0 -6px 10px #0004}
+.over{flex:1;min-width:260px}.over strong{display:block;font-size:30px;letter-spacing:-.02em}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;
+  margin-top:14px}
+.block{border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+  border-left:5px solid var(--c)}
+.block b{display:block;font-size:22px}.block span{color:var(--mute);font-size:12px}
 </style></head><body>
 <header><h1>⚡ Day-ahead price monitor · Germany</h1><p id="stamp"></p>
 <div class="tabs"><button data-tab="models" class="on">Forecasts</button>
@@ -84,8 +97,11 @@ button.open{font:600 14px inherit;font-family:inherit;color:inherit;background:n
 <section><h2>Check details</h2><div class="t" id="quality"></div></section>
 <section><h2>Model runs</h2><div class="t" id="runs"></div></section></div>
 <div id="checks" hidden>
+<section id="overview"></section>
 <section><h2>Data quality: pass rate</h2><p>Click a test to see each source.
-Status: PASS from 80%, WARN from 50%, FAIL below.</p>
+Status follows the criterion of each test.
+Block light: green above 80% pass rate, red at 50% or less, else amber.
+A failed critical test (completeness, all hours forecast, made in time) rules out green.</p>
 <div id="sum_data"></div></section>
 <section><h2>Implementation: pass rate</h2><p>Click a test to see each line.</p>
 <div id="sum_implementation"></div></section></div></main>
@@ -179,7 +195,7 @@ function draw(){
 }
 function rate(rows){
   const passed = rows.filter(r => r.status === "PASS").length, share = 100 * passed / rows.length;
-  return {text:share.toFixed(1) + "%", cls:share >= 80 ? "ok" : share >= 50 ? "warn" : "fail",
+  return {text:share.toFixed(1) + "%", cls:share > 80 ? "ok" : share > 50 ? "warn" : "fail",
     count:passed + " of " + rows.length};
 }
 const groupBy = (rows, key) => rows.reduce((g, r) => ((g[r[key]] ??= []).push(r), g), {});
@@ -190,25 +206,20 @@ function node(parent, tag, text, cls){
   return e;
 }
 const tests_about = {
-  "completeness": "All expected values of the day are there, 15-minute resolution. "
-    + "WARN below 100%, FAIL below 95%.",
-  "duplicates and time grid": "No time stamp appears twice and all lie on the 15-minute grid.",
-  "physical bounds": "No impossible values: load above 0, wind and solar not negative, "
-    + "no solar at night, prices between -500 and 4000.",
-  "stuck values": "The same non-zero value does not repeat for hours. WARN from 6 h, "
-    + "FAIL above 12 h.",
-  "jump against last week": "Daily mean load compared with a week earlier. WARN above 15%, "
-    + "FAIL above 30%. Holidays can trigger it.",
-  "freshness": "Age of the last gas and CO2 price. PASS up to 4 days (gas) or 7 days (CO2), "
-    + "FAIL above 10 or 35 days.",
-  "revisions": "How much ENTSO-E changed forecasts after we first saw them. WARN above 5% "
-    + "(load) or 20% (wind, solar).",
-  "all hours forecast": "The issued forecast has quantiles for every hour of the delivery day.",
-  "quantile order": "Lower quantiles are never above higher ones.",
-  "made in time": "Forecast issued before the 12:00 auction. WARN in the last 30 minutes.",
-  "final equals journal": "The issued forecast is identical to the stored model output.",
-  "variant choice": "The best model variant was used. WARN: a fallback without some data.",
-  "training date": "The weekly model was trained up to the expected Sunday, not on later data."
+  "completeness": "Values received out of all expected. PASS: at least 95% over the period.",
+  "duplicates and time grid": "PASS: no time stamp twice, all on the 15-minute grid.",
+  "physical bounds": "PASS: load above 0, wind and solar not negative, no solar at night, "
+    + "prices between -500 and 4000.",
+  "stuck values": "PASS: no non-zero value repeats for more than 12 hours.",
+  "jump against last week": "PASS: daily mean load within 30% of a week earlier.",
+  "freshness": "PASS: gas price at most 10 days old, CO2 at most 35 days.",
+  "revisions": "PASS: ENTSO-E changed load by at most 5%, wind and solar by at most 20%.",
+  "all hours forecast": "PASS: quantiles for every hour of the delivery day.",
+  "quantile order": "PASS: no lower quantile above a higher one (tolerance 0.01).",
+  "made in time": "PASS: at least 95% of forecasts issued before the 12:00 auction.",
+  "final equals journal": "PASS: issued forecast identical to the stored model output.",
+  "variant choice": "PASS: no better variant that was in time has been ignored.",
+  "training date": "PASS: weekly model trained exactly up to the expected Sunday."
 };
 const opened = new Set();
 function row(t, tag, cells, shown){
@@ -217,32 +228,75 @@ function row(t, tag, cells, shown){
   if(shown !== undefined) tr.hidden = !shown;
   return tr;
 }
-function cells(name, about, rows){
-  const r = rate(rows), status = {ok:"PASS", warn:"WARN", fail:"FAIL"}[r.cls];
-  const out = [[name], [about, "about"], [r.text + "  (" + r.count + ")"], [""]];
-  return [out, status, r.cls];
+// each test has its own criterion for the selected period; the pass rate is only shown
+function passes(test, rows){
+  const share = rows.filter(r => r.status === "PASS").length / rows.length;
+  if(test === "completeness")     // mean share of expected values received
+    return mean(rows.map(r => parseFloat(r.value))) >= 95;
+  if(test === "made in time") return share >= .95;
+  return share === 1;
 }
-function add(t, name, about, rows, shown){
-  const [out, status, cls] = cells(name, about, rows);
-  const tr = row(t, "td", out, shown);
-  node(tr.lastChild, "span", status, "pill " + cls);
+function add(t, test, name, about, rows, shown){
+  const r = rate(rows), ok = passes(test, rows);
+  const tr = row(t, "td", [[name], [about, "about"], [r.text + "  (" + r.count + ")"], [""]],
+    shown);
+  node(tr.lastChild, "span", ok ? "PASS" : "FAIL", "pill " + (ok ? "ok" : "fail"));
   return tr;
 }
+const LIGHT = {ok:"#10b981", warn:"#f59e0b", fail:"#ef4444", off:"#9ca3af"};
+const NAMES = {ok:"GREEN", warn:"AMBER", fail:"RED", off:"not assessed"};
+const BLOCKS = [["data","Data quality"], ["implementation","Implementation"],
+  ["performance","Performance"], ["sensitivity","Sensitivity"]];
+const CRITICAL = ["completeness", "all hours forecast", "made in time"];
+// a block: colour of its pass rate, but never green while a critical test fails
+function blockState(rows){
+  if(!rows.length) return {cls:"off"};
+  const r = rate(rows);
+  const failed = Object.entries(groupBy(rows, "test"))
+    .filter(([test, own]) => CRITICAL.includes(test) && !passes(test, own)).map(([test]) => test);
+  return {cls:failed.length && r.cls === "ok" ? "warn" : r.cls, rate:r, failed};
+}
+function overview(rows){
+  const box = $("overview"); box.textContent = "";
+  const states = BLOCKS.map(([id, name]) =>
+    ({name, ...blockState(rows.filter(r => r.block === id))}));
+  // overall: the worst of the assessed blocks
+  const worst = ["fail","warn","ok"].find(c => states.some(s => s.cls === c)) ?? "off";
+  const lamp = node(box, "div", undefined, "lamp");
+  for(const c of ["fail","warn","ok"])
+    node(lamp, "i", undefined, c === worst ? "lit" : "").style.cssText = "--l:" + LIGHT[c];
+  const over = node(box, "div", undefined, "over");
+  node(over, "span", "Overall validation status", "mute");
+  node(over, "strong", NAMES[worst]).style.cssText = "color:" + LIGHT[worst];
+  node(over, "span", "Period " + ($("from").value || "-") + " to " + ($("to").value || "-")
+    + " · worst of the assessed blocks", "mute");
+  const cards = node(over, "div", undefined, "blocks");
+  for(const s of states){
+    const card = node(cards, "div", undefined, "block");
+    card.style.cssText = "--c:" + LIGHT[s.cls];
+    node(card, "span", s.name);
+    node(card, "b", NAMES[s.cls]).style.cssText = "color:" + LIGHT[s.cls];
+    node(card, "span", !s.rate ? "not measured yet" : "pass rate " + s.rate.text
+      + (s.failed.length ? " · critical FAIL: " + s.failed.join(", ") : ""));
+  }
+}
 function validation(rows){
+  overview(rows);
   for(const block of ["data","implementation"]){
     const box = $("sum_" + block);
     box.textContent = "";
-    const tests = Object.entries(groupBy(rows.filter(r => r.block === block), "test"));
+    const own_block = rows.filter(r => r.block === block);
+    const tests = Object.entries(groupBy(own_block, "test"));
     if(!tests.length){ box.textContent = "No data for this period."; continue; }
     const t = node(box, "table", undefined, "tests");
     row(t, "th", [["Test"], ["Description"], ["Pass rate"], ["Status"]]);
     for(const [test, all] of tests){
-      const key = block + test, head = add(t, "", tests_about[test], all);
+      const key = block + test, head = add(t, test, "", tests_about[test], all);
       const button = node(head.firstChild, "button",
         (opened.has(key) ? "▾ " : "▸ ") + test, "open");
       const children = Object.entries(groupBy(all, "source")).map(([source, own]) => {
         const last = own.filter(r => r.status !== "PASS").sort((a,b) => a.day < b.day ? 1 : -1)[0];
-        const tr = add(t, source, last ? "Last problem " + last.day + ": " + last.detail
+        const tr = add(t, test, source, last ? "Last problem " + last.day + ": " + last.detail
           : "No problems", own, opened.has(key));
         tr.className = "child";
         return tr;

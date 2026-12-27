@@ -22,7 +22,7 @@ def test_clean_day_passes_everything():
 def test_gaps_bounds_and_stuck_values_are_described():
     broken = quarters("2024-03-10").iloc[2:]
     rows = results(broken)
-    assert (rows["completeness"]["status"], rows["completeness"]["value"]) == ("WARN", "97.9%")
+    assert (rows["completeness"]["status"], rows["completeness"]["value"]) == ("PASS", "97.9%")
     assert results(quarters("2024-03-10", -1.0))["physical bounds"]["status"] == "FAIL"
     assert results(quarters("2024-03-10", 500.0))["stuck values"]["status"] == "FAIL"
     assert results(quarters("2024-03-09"))["completeness"]["value"] == "0.0%"
@@ -43,7 +43,7 @@ def test_revisions_and_archive(tmp_path):
     inputs = pd.DataFrame({"run_at": ["1", "2"], "series": "load_forecast_mw",
                            "time_utc": "2024-03-10 10:00", "value": [100.0, 120.0]})
     row = revision_checks(inputs)[0]
-    assert (row["status"], row["value"]) == ("WARN", "20.0%")
+    assert (row["status"], row["value"]) == ("FAIL", "20.0%")
     path = tmp_path / "checks.csv"
     archive(pd.DataFrame([row]), path)
     archive(pd.DataFrame([{**row, "status": "PASS"}]), path)
