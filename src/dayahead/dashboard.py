@@ -75,6 +75,11 @@ button.open{font:600 14px inherit;font-family:inherit;color:inherit;background:n
 .block{border:1px solid var(--line);border-radius:14px;padding:12px 14px;
   border-left:5px solid var(--c)}
 .block b{display:block;font-size:22px}.block span{color:var(--mute);font-size:12px}
+.total{display:flex;gap:16px;align-items:center;margin:6px 0 14px;padding:12px 16px;
+  border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px}
+.total b{display:block;font-size:22px}
+.lamp.small{gap:5px;padding:7px;border-radius:20px}.lamp.small i{width:16px;height:16px}
+.lamp.small i.lit{box-shadow:0 0 10px 2px var(--l)}
 </style></head><body>
 <header><h1>⚡ Day-ahead price monitor · Germany</h1><p id="stamp"></p>
 <div class="tabs"><button data-tab="models" class="on">Forecasts</button>
@@ -100,8 +105,8 @@ button.open{font:600 14px inherit;font-family:inherit;color:inherit;background:n
 <section id="overview"></section>
 <section><h2>Data quality: pass rate</h2><p>Click a test to see each source.
 Status follows the criterion of each test.
-Block light: green above 80% pass rate, red at 50% or less, else amber.
-A failed critical test (completeness, all hours forecast, made in time) rules out green.</p>
+Light: green above 80% pass rate, red at 50% or less, else amber.
+Failed critical tests (completeness, all hours forecast, made in time) are named separately.</p>
 <div id="sum_data"></div></section>
 <section><h2>Implementation: pass rate</h2><p>Click a test to see each line.</p>
 <div id="sum_implementation"></div></section></div></main>
@@ -195,7 +200,7 @@ function draw(){
 }
 function rate(rows){
   const passed = rows.filter(r => r.status === "PASS").length, share = 100 * passed / rows.length;
-  return {text:share.toFixed(1) + "%", cls:share > 80 ? "ok" : share > 50 ? "warn" : "fail",
+  return {share, text:share.toFixed(1) + "%", cls:share > 80 ? "ok" : share > 50 ? "warn" : "fail",
     count:passed + " of " + rows.length};
 }
 const groupBy = (rows, key) => rows.reduce((g, r) => ((g[r[key]] ??= []).push(r), g), {});
@@ -248,28 +253,35 @@ const NAMES = {ok:"GREEN", warn:"AMBER", fail:"RED", off:"not assessed"};
 const BLOCKS = [["data","Data quality"], ["implementation","Implementation"],
   ["performance","Performance"], ["sensitivity","Sensitivity"]];
 const CRITICAL = ["completeness", "all hours forecast", "made in time"];
-// a block: colour of its pass rate, but never green while a critical test fails
+// a block: colour of its pass rate; failed critical tests are named but do not change it
 function blockState(rows){
   if(!rows.length) return {cls:"off"};
   const r = rate(rows);
   const failed = Object.entries(groupBy(rows, "test"))
     .filter(([test, own]) => CRITICAL.includes(test) && !passes(test, own)).map(([test]) => test);
-  return {cls:failed.length && r.cls === "ok" ? "warn" : r.cls, rate:r, failed};
+  return {cls:r.cls, rate:r, failed};
 }
 function overview(rows){
   const box = $("overview"); box.textContent = "";
   const states = BLOCKS.map(([id, name]) =>
     ({name, ...blockState(rows.filter(r => r.block === id))}));
-  // overall: the worst of the assessed blocks
-  const worst = ["fail","warn","ok"].find(c => states.some(s => s.cls === c)) ?? "off";
+  // overall: mean pass rate of the assessed blocks, each with the same weight
+  const assessed = states.filter(s => s.rate);
+  const score = assessed.length ? mean(assessed.map(s => s.rate.share)) : null;
+  const light = score === null ? "off" : score > 80 ? "ok" : score > 50 ? "warn" : "fail";
+  const failed = states.flatMap(s => s.failed ?? []);
   const lamp = node(box, "div", undefined, "lamp");
   for(const c of ["fail","warn","ok"])
-    node(lamp, "i", undefined, c === worst ? "lit" : "").style.cssText = "--l:" + LIGHT[c];
+    node(lamp, "i", undefined, c === light ? "lit" : "").style.cssText = "--l:" + LIGHT[c];
   const over = node(box, "div", undefined, "over");
   node(over, "span", "Overall validation status", "mute");
-  node(over, "strong", NAMES[worst]).style.cssText = "color:" + LIGHT[worst];
+  node(over, "strong", NAMES[light] + (score === null ? "" : " · " + score.toFixed(1) + "%"))
+    .style.cssText = "color:" + LIGHT[light];
   node(over, "span", "Period " + ($("from").value || "-") + " to " + ($("to").value || "-")
-    + " · worst of the assessed blocks", "mute");
+    + " · mean pass rate of the assessed groups", "mute");
+  if(failed.length)
+    node(over, "div", "⚠ critical FAIL: " + failed.join(", ")).style.cssText =
+      "color:" + LIGHT.fail + ";font-weight:600;margin-top:4px";
   const cards = node(over, "div", undefined, "blocks");
   for(const s of states){
     const card = node(cards, "div", undefined, "block");
@@ -280,6 +292,18 @@ function overview(rows){
       + (s.failed.length ? " · critical FAIL: " + s.failed.join(", ") : ""));
   }
 }
+// header of a block: the same light and pass rate as on its overview card
+function header(box, rows){
+  const s = blockState(rows), head = node(box, "div", undefined, "total");
+  head.style.cssText = "--c:" + LIGHT[s.cls];
+  const lamp = node(head, "div", undefined, "lamp small");
+  for(const c of ["fail","warn","ok"])
+    node(lamp, "i", undefined, c === s.cls ? "lit" : "").style.cssText = "--l:" + LIGHT[c];
+  const text = node(head, "div");
+  node(text, "b", NAMES[s.cls]).style.cssText = "color:" + LIGHT[s.cls];
+  node(text, "span", "Group pass rate " + s.rate.text + " (" + s.rate.count + " checks)"
+    + (s.failed.length ? " · critical FAIL: " + s.failed.join(", ") : ""), "mute");
+}
 function validation(rows){
   overview(rows);
   for(const block of ["data","implementation"]){
@@ -288,6 +312,7 @@ function validation(rows){
     const own_block = rows.filter(r => r.block === block);
     const tests = Object.entries(groupBy(own_block, "test"));
     if(!tests.length){ box.textContent = "No data for this period."; continue; }
+    header(box, own_block);
     const t = node(box, "table", undefined, "tests");
     row(t, "th", [["Test"], ["Description"], ["Pass rate"], ["Status"]]);
     for(const [test, all] of tests){
