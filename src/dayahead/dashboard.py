@@ -55,12 +55,13 @@ td,th{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;white
 .fail{background:#ef444422;color:#ef4444}
 .c{position:relative;height:380px}.c.small{height:240px}
 [hidden]{display:none!important}
-details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600}
-small{display:block;font-size:12px;line-height:1.4}
-.row{display:grid;grid-template-columns:minmax(0,520px) 80px 130px 1fr;gap:12px;align-items:center;
-  padding:10px 4px}.row .pill{text-align:center}.mute{color:var(--mute);font-weight:400}
-details>div.row{padding-left:28px;font-size:13px}
-@media (max-width:700px){.row{grid-template-columns:1fr 80px}}
+table.tests td{white-space:normal;vertical-align:middle}
+table.tests td:first-child{width:230px}table.tests td:nth-child(3){width:170px;white-space:nowrap}
+table.tests td:last-child{width:80px}td.about{color:var(--mute);font-size:13px}
+table.tests tr{cursor:pointer}tr.child{background:#8881;font-size:13px;cursor:default}
+tr.child td:first-child{padding-left:32px}
+button.open{font:600 14px inherit;font-family:inherit;color:inherit;background:none;border:0;
+  padding:0;cursor:pointer;text-align:left}
 </style></head><body>
 <header><h1>⚡ Day-ahead price monitor · Germany</h1><p id="stamp"></p>
 <div class="tabs"><button data-tab="models" class="on">Forecasts</button>
@@ -83,7 +84,8 @@ details>div.row{padding-left:28px;font-size:13px}
 <section><h2>Check details</h2><div class="t" id="quality"></div></section>
 <section><h2>Model runs</h2><div class="t" id="runs"></div></section></div>
 <div id="checks" hidden>
-<section><h2>Data quality: pass rate</h2><p>Click a test to see each source.</p>
+<section><h2>Data quality: pass rate</h2><p>Click a test to see each source.
+Status: PASS from 80%, WARN from 50%, FAIL below.</p>
 <div id="sum_data"></div></section>
 <section><h2>Implementation: pass rate</h2><p>Click a test to see each line.</p>
 <div id="sum_implementation"></div></section></div></main>
@@ -187,14 +189,6 @@ function node(parent, tag, text, cls){
   if(cls) e.className = cls;
   return e;
 }
-function line(parent, tag, name, rows, extra){
-  const r = rate(rows), box = node(parent, tag, undefined, "row");
-  const title = node(box, "span", name);
-  if(tag === "summary" && tests_about[name]) node(title, "small", tests_about[name], "mute");
-  node(box, "span", r.text, "pill " + r.cls);
-  node(box, "span", r.count + " passed", "mute");
-  if(extra) node(box, "span", extra, "mute");
-}
 const tests_about = {
   "completeness": "All expected values of the day are there, 15-minute resolution. "
     + "WARN below 100%, FAIL below 95%.",
@@ -216,21 +210,48 @@ const tests_about = {
   "variant choice": "The best model variant was used. WARN: a fallback without some data.",
   "training date": "The weekly model was trained up to the expected Sunday, not on later data."
 };
+const opened = new Set();
+function row(t, tag, cells, shown){
+  const tr = t.insertRow();
+  cells.forEach(([text, cls]) => node(tr, tag, text, cls));
+  if(shown !== undefined) tr.hidden = !shown;
+  return tr;
+}
+function cells(name, about, rows){
+  const r = rate(rows), status = {ok:"PASS", warn:"WARN", fail:"FAIL"}[r.cls];
+  const out = [[name], [about, "about"], [r.text + "  (" + r.count + ")"], [""]];
+  return [out, status, r.cls];
+}
+function add(t, name, about, rows, shown){
+  const [out, status, cls] = cells(name, about, rows);
+  const tr = row(t, "td", out, shown);
+  node(tr.lastChild, "span", status, "pill " + cls);
+  return tr;
+}
 function validation(rows){
   for(const block of ["data","implementation"]){
     const box = $("sum_" + block);
-    const open = new Set([...(box.children || [])].filter(d => d.open).map(d => d.dataset.test));
     box.textContent = "";
     const tests = Object.entries(groupBy(rows.filter(r => r.block === block), "test"));
-    if(!tests.length) box.textContent = "No data for this period.";
+    if(!tests.length){ box.textContent = "No data for this period."; continue; }
+    const t = node(box, "table", undefined, "tests");
+    row(t, "th", [["Test"], ["Description"], ["Pass rate"], ["Status"]]);
     for(const [test, all] of tests){
-      const d = node(box, "details");
-      d.dataset.test = test; d.open = open.has(test);
-      line(d, "summary", test, all);
-      for(const [source, own] of Object.entries(groupBy(all, "source"))){
+      const key = block + test, head = add(t, "", tests_about[test], all);
+      const button = node(head.firstChild, "button",
+        (opened.has(key) ? "▾ " : "▸ ") + test, "open");
+      const children = Object.entries(groupBy(all, "source")).map(([source, own]) => {
         const last = own.filter(r => r.status !== "PASS").sort((a,b) => a.day < b.day ? 1 : -1)[0];
-        line(d, "div", source, own, last ? "last problem " + last.day + ": " + last.detail : "");
-      }
+        const tr = add(t, source, last ? "Last problem " + last.day + ": " + last.detail
+          : "No problems", own, opened.has(key));
+        tr.className = "child";
+        return tr;
+      });
+      head.onclick = () => {
+        opened.has(key) ? opened.delete(key) : opened.add(key);
+        children.forEach(tr => tr.hidden = !opened.has(key));
+        button.textContent = (opened.has(key) ? "▾ " : "▸ ") + test;
+      };
     }
   }
 }
