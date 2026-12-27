@@ -55,6 +55,11 @@ td,th{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;white
 .fail{background:#ef444422;color:#ef4444}
 .c{position:relative;height:380px}.c.small{height:240px}
 [hidden]{display:none!important}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600}
+.row{display:grid;grid-template-columns:260px 80px 130px 1fr;gap:12px;align-items:center;
+  padding:10px 4px}.row .pill{text-align:center}.mute{color:var(--mute);font-weight:400}
+details>div.row{padding-left:28px;font-size:13px}
+@media (max-width:700px){.row{grid-template-columns:1fr 80px}}
 </style></head><body>
 <header><h1>⚡ Day-ahead price monitor · Germany</h1><p id="stamp"></p>
 <div class="tabs"><button data-tab="models" class="on">Forecasts</button>
@@ -77,12 +82,10 @@ td,th{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;white
 <section><h2>Check details</h2><div class="t" id="quality"></div></section>
 <section><h2>Model runs</h2><div class="t" id="runs"></div></section></div>
 <div id="checks" hidden>
-<section><h2>Data quality tests: share of days in the selected period</h2>
-<div class="t" id="sum_data"></div></section>
-<section><h2>Implementation tests: share of days in the selected period</h2>
-<div class="t" id="sum_implementation"></div></section>
-<section><h2>Results by day</h2><p><label><input type="checkbox" id="every"> show passed tests too
-</label></p><div class="t" id="days"></div></section></div></main>
+<section><h2>Data quality: pass rate</h2><p>Click a test to see each source.</p>
+<div id="sum_data"></div></section>
+<section><h2>Implementation: pass rate</h2><p>Click a test to see each line.</p>
+<div id="sum_implementation"></div></section></div></main>
 <script>
 const D = __DATA__;
 const colors = {actual:"#8b93a7",naive:"#38bdf8",LEAR:"#f97316",LightGBM:"#6366f1"};
@@ -171,24 +174,43 @@ function draw(){
   table("runs", D.runs.filter(r => inside(r.run_at.slice(0,10))).reverse());
   validation(D.checks.filter(r => inside(r.day)));
 }
+function rate(rows){
+  const passed = rows.filter(r => r.status === "PASS").length, share = 100 * passed / rows.length;
+  return {text:share.toFixed(1) + "%", cls:share >= 80 ? "ok" : share >= 50 ? "warn" : "fail",
+    count:passed + " of " + rows.length};
+}
+const groupBy = (rows, key) => rows.reduce((g, r) => ((g[r[key]] ??= []).push(r), g), {});
+function node(parent, tag, text, cls){
+  const e = parent.appendChild(document.createElement(tag));
+  if(text !== undefined) e.textContent = text;
+  if(cls) e.className = cls;
+  return e;
+}
+function line(parent, tag, name, rows, extra){
+  const r = rate(rows), box = node(parent, tag, undefined, "row");
+  node(box, "span", name);
+  node(box, "span", r.text, "pill " + r.cls);
+  node(box, "span", r.count + " passed", "mute");
+  if(extra) node(box, "span", extra, "mute");
+}
 function validation(rows){
   for(const block of ["data","implementation"]){
-    const groups = {};
-    rows.filter(r => r.block === block).forEach(r =>
-      (groups[r.test + "|" + r.source] ??= []).push(r));
-    table("sum_" + block, Object.values(groups).map(g => {
-      const n = s => g.filter(r => r.status === s).length;
-      const last = g.filter(r => r.status !== "PASS").sort((a,b) => a.day < b.day ? 1 : -1)[0];
-      return {test:g[0].test, source:g[0].source, "days":g.length,
-        "passed":(100 * n("PASS") / g.length).toFixed(1) + "%", "warn days":n("WARN"),
-        "fail days":n("FAIL"),
-        "last problem":last ? last.day + ": " + last.detail : "-"};
-    }));
+    const box = $("sum_" + block);
+    const open = new Set([...(box.children || [])].filter(d => d.open).map(d => d.dataset.test));
+    box.textContent = "";
+    const tests = Object.entries(groupBy(rows.filter(r => r.block === block), "test"));
+    if(!tests.length) box.textContent = "No data for this period.";
+    for(const [test, all] of tests){
+      const d = node(box, "details");
+      d.dataset.test = test; d.open = open.has(test);
+      line(d, "summary", test, all);
+      for(const [source, own] of Object.entries(groupBy(all, "source"))){
+        const last = own.filter(r => r.status !== "PASS").sort((a,b) => a.day < b.day ? 1 : -1)[0];
+        line(d, "div", source, own, last ? "last problem " + last.day + ": " + last.detail : "");
+      }
+    }
   }
-  table("days", rows.filter(r => $("every").checked || r.status !== "PASS")
-    .sort((a,b) => a.day < b.day ? 1 : -1));
 }
-$("every").onchange = draw;
 function period(days){
   const all = [...D.hours.map(h => h.slice(0,10)), ...D.quality.map(r => r.checked_at.slice(0,10)),
     ...D.checks.map(r => r.day)]
