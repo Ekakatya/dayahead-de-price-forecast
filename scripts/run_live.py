@@ -17,11 +17,16 @@ from dayahead.config import (
     LOCAL_DATA_DIR,
     LOCAL_TZ,
     PRICES_PATH,
+    RAW_LOAD_PATH,
+    RAW_PRICES_PATH,
+    RAW_WIND_SOLAR_PATH,
     ROOT,
 )
 from dayahead.data import day_hours
+from dayahead.experiments import current_commit
 from dayahead.final import update_final
-from dayahead.live import Live
+from dayahead.inputs import save_inputs, save_versions
+from dayahead.live import LGBM_FEATURES, Live, train_cutoff
 from dayahead.report import write_report
 
 now = pd.Timestamp.now(tz="UTC")
@@ -33,6 +38,7 @@ for source in pipeline.default_sources():
     result = pipeline.update(source, LOCAL_DATA_DIR / "snapshots", False, now)
     print(f"  {source.name}: {result['status']} {result['message']}", flush=True)
 pipeline.build_hourly()
+commit = current_commit()      # before this run changes files in live/
 
 folder = ROOT / "live"
 folder.mkdir(exist_ok=True)
@@ -54,6 +60,12 @@ for source in pipeline.default_sources():
     row = monitoring.check(source.name, frame, now.tz_convert(LOCAL_TZ).normalize())
     quality.append({"checked_at": checked, **row})
 append("quality.csv", quality)
+rows = save_inputs(folder / "inputs", {
+    "prices": storage.read(RAW_PRICES_PATH),
+    "load": storage.read(RAW_LOAD_PATH),
+    "wind_solar": storage.read(RAW_WIND_SOLAR_PATH),
+}, now)
+print(f"Inputs: {rows} new or changed values stored", flush=True)
 
 prices = pd.read_parquet(PRICES_PATH)["price_eur_mwh"]
 if prices.reindex(day_hours(f"{today:%Y-%m-%d}")).isna().any():
@@ -71,6 +83,9 @@ for name, status in statuses.items():
     print(f"  {name}: {status}")
 append("runs.csv", [{"run_at": checked, "delivery_day": delivery, "model": m, "status": s}
                     for m, s in statuses.items()])
+cutoffs = {name: train_cutoff(delivery) for name in LGBM_FEATURES}
+cutoffs |= {"lear": "refitted daily", "lear_nw": "refitted daily"}
+save_versions(folder / "versions.csv", now, delivery, statuses, cutoffs, fuels, commit)
 update_final(live.journal, folder / "final.csv")
 write_report(live.journal, prices, folder)
 print(f"Report: {folder / 'README.md'}")
