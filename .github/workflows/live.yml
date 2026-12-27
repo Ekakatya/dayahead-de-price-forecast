@@ -1,10 +1,6 @@
 name: daily forecast
 
 on:
-  schedule:
-    - cron: "30 7 * * *"    # morning, before the auction (08:30 / 09:30 in Germany)
-    - cron: "0 9 * * *"     # morning retry
-    - cron: "0 19 * * *"    # evening: models with wind and solar (late)
   workflow_dispatch:
 
 permissions:

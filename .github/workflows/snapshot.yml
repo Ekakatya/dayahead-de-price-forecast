@@ -1,9 +1,6 @@
 name: morning forecast snapshot
 
 on:
-  schedule:
-    - cron: "0 7 * * *"     # UTC: 08:00 in Germany in winter, 09:00 in summer
-    - cron: "30 8 * * *"    # UTC: 09:30 in winter, 10:30 in summer
   workflow_dispatch:
 
 permissions:
