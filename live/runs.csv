@@ -41,3 +41,9 @@ run_at,delivery_day,model,status
 2026-12-28 19:01,2026-12-29,lear,stored (late)
 2026-12-28 19:01,2026-12-29,lgbm_v04,stored (late)
 2026-12-28 19:01,2026-12-29,lgbm_v05,stored (late)
+2026-12-28 19:11,2026-12-29,naive_q,already stored
+2026-12-28 19:11,2026-12-29,lear_nw,already stored
+2026-12-28 19:11,2026-12-29,lgbm_nw,already stored
+2026-12-28 19:11,2026-12-29,lear,already stored
+2026-12-28 19:11,2026-12-29,lgbm_v04,already stored
+2026-12-28 19:11,2026-12-29,lgbm_v05,already stored
