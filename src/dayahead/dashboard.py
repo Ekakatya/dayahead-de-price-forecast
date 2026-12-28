@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from dayahead.alerts import build_alerts
 from dayahead.final import AFTER, BEFORE, pick, read_final
 from dayahead.live import read_journal
 from dayahead.report import daily_scores
@@ -81,7 +82,9 @@ h2[id^=title_]{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 <header><h1>⚡ Day-ahead price monitor · Germany</h1><p id="stamp"></p>
 <div class="tabs"><button data-tab="models" class="on">Forecasts</button>
 <button data-tab="data">Data quality</button>
-<button data-tab="checks">Validation</button></div></header><main>
+<button data-tab="checks">Validation</button>
+<button data-tab="alerts">Alerts
+<span id="count" class="pill fail" hidden></span></button></div></header><main>
 <div class="bar"><div class="seg" id="modes">
 <button data-mode="before" class="on">Before the auction</button>
 <button data-mode="after">With wind and solar</button></div>
@@ -98,6 +101,10 @@ h2[id^=title_]{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 <section><h2>Source availability per check (UTC)</h2><div class="t" id="matrix"></div></section>
 <section><h2>Check details</h2><div class="t" id="quality"></div></section>
 <section><h2>Model runs</h2><div class="t" id="runs"></div></section></div>
+<div id="alerts" hidden>
+<section><h2>Alerts by delivery day</h2>
+<p>Forecast missing: LEAR or LightGBM had nothing before the 12:00 auction.</p>
+<div class="t" id="alert_list"></div></section></div>
 <div id="checks" hidden>
 <section id="overview"></section>
 <section><h2 id="title_data"></h2><p>Click a test to see each source.</p>
@@ -191,6 +198,9 @@ function draw(){
   table("quality", [...checks].reverse());
   table("runs", D.runs.filter(r => inside(r.run_at.slice(0,10))).reverse());
   validation(D.checks.filter(r => inside(r.day)));
+  const found = D.alerts.filter(r => inside(r["delivery day"]));
+  table("alert_list", found);
+  $("count").textContent = found.length; $("count").hidden = !found.length;
 }
 function rate(rows){
   const passed = rows.filter(r => r.status === "PASS").length, share = 100 * passed / rows.length;
@@ -372,6 +382,7 @@ def build(folder: Path, prices: pd.Series, target: Path,
     data = {"built": f"{pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%M}",
             "quality": [] if quality.empty else _records(quality),
             "runs": [] if runs.empty else _records(runs),
+            "alerts": build_alerts(folder, pd.Timestamp.now(tz="UTC")),
             "checks": [] if checks is None or checks.empty else _records(checks),
             "hours": [], "modes": {}}
     index = pd.DatetimeIndex(sorted(live["hour_utc"].unique()), tz="UTC") if len(live) else []
