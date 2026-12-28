@@ -75,11 +75,8 @@ button.open{font:600 14px inherit;font-family:inherit;color:inherit;background:n
 .block{border:1px solid var(--line);border-radius:14px;padding:12px 14px;
   border-left:5px solid var(--c)}
 .block b{display:block;font-size:22px}.block span{color:var(--mute);font-size:12px}
-.total{display:flex;gap:16px;align-items:center;margin:6px 0 14px;padding:12px 16px;
-  border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px}
-.total b{display:block;font-size:22px}
-.lamp.small{gap:5px;padding:7px;border-radius:20px}.lamp.small i{width:16px;height:16px}
-.lamp.small i.lit{box-shadow:0 0 10px 2px var(--l)}
+h2[id^=title_]{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
 </style></head><body>
 <header><h1>⚡ Day-ahead price monitor · Germany</h1><p id="stamp"></p>
 <div class="tabs"><button data-tab="models" class="on">Forecasts</button>
@@ -103,12 +100,9 @@ button.open{font:600 14px inherit;font-family:inherit;color:inherit;background:n
 <section><h2>Model runs</h2><div class="t" id="runs"></div></section></div>
 <div id="checks" hidden>
 <section id="overview"></section>
-<section><h2>Data quality: pass rate</h2><p>Click a test to see each source.
-Status follows the criterion of each test.
-Light: green above 80% pass rate, red at 50% or less, else amber.
-Failed critical tests (completeness, all hours forecast, made in time) are named separately.</p>
+<section><h2 id="title_data"></h2><p>Click a test to see each source.</p>
 <div id="sum_data"></div></section>
-<section><h2>Implementation: pass rate</h2><p>Click a test to see each line.</p>
+<section><h2 id="title_implementation"></h2><p>Click a test to see each line.</p>
 <div id="sum_implementation"></div></section></div></main>
 <script>
 const D = __DATA__;
@@ -292,17 +286,16 @@ function overview(rows){
       + (s.failed.length ? " · critical FAIL: " + s.failed.join(", ") : ""));
   }
 }
-// header of a block: the same light and pass rate as on its overview card
-function header(box, rows){
-  const s = blockState(rows), head = node(box, "div", undefined, "total");
-  head.style.cssText = "--c:" + LIGHT[s.cls];
-  const lamp = node(head, "div", undefined, "lamp small");
-  for(const c of ["fail","warn","ok"])
-    node(lamp, "i", undefined, c === s.cls ? "lit" : "").style.cssText = "--l:" + LIGHT[c];
-  const text = node(head, "div");
-  node(text, "b", NAMES[s.cls]).style.cssText = "color:" + LIGHT[s.cls];
-  node(text, "span", "Group pass rate " + s.rate.text + " (" + s.rate.count + " checks)"
-    + (s.failed.length ? " · critical FAIL: " + s.failed.join(", ") : ""), "mute");
+// heading of a group: coloured dot, name, pass rate, number of tests
+function header(id, rows){
+  const head = $("title_" + id), name = BLOCKS.find(b => b[0] === id)[1];
+  head.textContent = "";
+  const state = blockState(rows);
+  node(head, "i", undefined, "dot").style.background = LIGHT[state.cls];
+  node(head, "span", name);
+  if(state.rate) node(head, "span", state.rate.text + " pass rate · "
+    + Object.keys(groupBy(rows, "test")).length + " tests · " + rows.length + " checks",
+    "mute").style.fontSize = "13px";
 }
 function validation(rows){
   overview(rows);
@@ -311,8 +304,8 @@ function validation(rows){
     box.textContent = "";
     const own_block = rows.filter(r => r.block === block);
     const tests = Object.entries(groupBy(own_block, "test"));
+    header(block, own_block);
     if(!tests.length){ box.textContent = "No data for this period."; continue; }
-    header(box, own_block);
     const t = node(box, "table", undefined, "tests");
     row(t, "th", [["Test"], ["Description"], ["Pass rate"], ["Status"]]);
     for(const [test, all] of tests){
