@@ -1381,12 +1381,18 @@ day,block,test,source,status,value,detail
 2026-12-28,implementation,variant choice,LightGBM,PASS,lgbm_nw,fallback variant
 2026-12-28,implementation,variant choice,naive,PASS,naive_q,best variant
 2026-12-29,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
-2026-12-29,data,completeness,wind_solar,FAIL,0.0%,"solar_mw: 0 of 96 values, gaps 00:00-23:00"
+2026-12-29,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
 2026-12-29,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
-2026-12-29,data,jump against last week,load,PASS,-7.1%,"daily mean 53876 MW, a week earlier 57971 MW"
+2026-12-29,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-29,data,jump against last week,load,PASS,-7.1%,"daily mean 53850 MW, a week earlier 57971 MW"
 2026-12-29,data,physical bounds,load,PASS,0,0 violations in 96 values
-2026-12-29,data,revisions,load_forecast_mw,PASS,0.0%,"0 values changed, largest 0 MW"
-2026-12-29,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 46199 repeated 0.25 h from 00:00
+2026-12-29,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-29,data,revisions,load_forecast_mw,PASS,0.0%,"96 values changed, largest 45 MW"
+2026-12-29,data,revisions,solar_mw,PASS,0.0%,"0 values changed, largest 0 MW"
+2026-12-29,data,revisions,wind_offshore_mw,PASS,0.0%,"0 values changed, largest 0 MW"
+2026-12-29,data,revisions,wind_onshore_mw,PASS,0.0%,"0 values changed, largest 0 MW"
+2026-12-29,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 46185 repeated 0.25 h from 00:00
+2026-12-29,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 36 repeated 0.25 h from 08:00
 2026-12-29,implementation,all hours forecast,LEAR,PASS,24/24,hours with quantiles
 2026-12-29,implementation,all hours forecast,LightGBM,PASS,24/24,hours with quantiles
 2026-12-29,implementation,all hours forecast,naive,PASS,24/24,hours with quantiles
