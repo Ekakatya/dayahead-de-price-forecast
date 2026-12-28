@@ -1,0 +1,16 @@
+name: forecast alert
+
+# started by cron-job.org at 10:45 and 11:35 German time
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_alert.py
