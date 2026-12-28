@@ -2,34 +2,30 @@ import pandas as pd
 
 from dayahead.alerts import build_alerts
 
-NOW = pd.Timestamp("2024-03-10 11:00", tz="Europe/Berlin").tz_convert("UTC")
+
+def at(text):
+    return pd.Timestamp(text, tz="Europe/Berlin").tz_convert("UTC")
 
 
 def write(folder, name, rows):
     pd.DataFrame(rows).to_csv(folder / name, index=False)
 
 
-def test_missing_late_and_failed_forecasts_raise_alerts(tmp_path):
+def test_alert_only_when_both_lines_are_missing(tmp_path):
     write(tmp_path, "final.csv", [
-        {"delivery_day": "2024-03-10", "model": "LEAR", "on_time": True},
-        {"delivery_day": "2024-03-10", "model": "LightGBM", "on_time": False},
-        {"delivery_day": "2024-03-11", "model": "LEAR", "on_time": True},
+        {"delivery_day": "2026-12-29", "model": "LEAR", "on_time": True},
+        {"delivery_day": "2026-12-30", "model": "LightGBM", "on_time": False},
     ])
     write(tmp_path, "runs.csv", [
-        {"delivery_day": "2024-03-11", "model": "lgbm_nw", "status": "failed: ValueError"},
+        {"run_at": "2026-12-29 10:15", "delivery_day": "2026-12-30", "model": "lear_nw",
+         "status": "skipped: forecasts for the delivery day not published"},
     ])
-    found = {(a["delivery day"], a["alert"], a["source"]) for a in build_alerts(tmp_path, NOW)}
-    assert found == {
-        ("2024-03-10", "forecast missing", "LightGBM"),
-        ("2024-03-11", "forecast missing", "LightGBM"),
-        ("2024-03-11", "model failed", "lgbm_nw"),
-    }
+    found = build_alerts(tmp_path, at("2026-12-29 11:30"))
+    assert [a["delivery day"] for a in found] == ["2026-12-30"]
+    assert found[0]["time (Germany)"] == "29.12 11:15"
+    assert "lear_nw: skipped" in found[0]["reason"]
 
 
-def test_tomorrow_is_not_judged_early_in_the_morning(tmp_path):
-    write(tmp_path, "final.csv", [
-        {"delivery_day": "2024-03-10", "model": m, "on_time": True} for m in ("LEAR", "LightGBM")
-    ])
-    early = pd.Timestamp("2024-03-10 08:00", tz="Europe/Berlin").tz_convert("UTC")
-    assert build_alerts(tmp_path, early) == []
-    assert len(build_alerts(tmp_path, NOW)) == 2
+def test_tomorrow_is_not_judged_before_the_last_morning_run(tmp_path):
+    assert build_alerts(tmp_path, at("2026-12-28 10:00")) == []
+    assert len(build_alerts(tmp_path, at("2026-12-28 11:30"))) == 1

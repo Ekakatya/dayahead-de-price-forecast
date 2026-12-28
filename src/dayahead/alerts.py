@@ -1,9 +1,8 @@
-"""Alerts shown on the dashboard, derived from the files in live/ (so none can be forgotten).
+"""Alerts shown on the dashboard, derived from the files in live/.
 
-forecast missing: no forecast before the auction from LEAR or LightGBM for a delivery day.
-model failed:     a model run ended with an error.
-data missing:     prices or load failed their check at a run before the auction. Wind and solar
-                  are left out: they are usually not published by then.
+An alert means: before the auction there was no forecast at all from LEAR and none from LightGBM,
+in any variant. A fallback without wind and solar counts as a forecast; which variant was used is
+shown with the errors. If only one of the two is missing, there is no alert.
 """
 
 from pathlib import Path
@@ -12,60 +11,43 @@ import pandas as pd
 
 from dayahead.config import LOCAL_TZ
 
-LINES = {"LEAR": "lear", "LightGBM": "lgbm"}
-CHECK_FROM = 10.5      # tomorrow is judged from 10:30 German time on
+LINES = ("LEAR", "LightGBM")
+FIRST_DAY = "2026-12-29"   # first delivery day with scheduled morning runs
+CHECK_FROM = 11.25         # tomorrow is judged after the 11:15 run
 
 
 def _read(path: Path) -> pd.DataFrame:
     return pd.read_csv(path) if path.exists() else pd.DataFrame()
 
 
-def _local(column: pd.Series) -> pd.Series:
-    return pd.to_datetime(column, utc=True).dt.tz_convert(LOCAL_TZ)
-
-
 def build_alerts(folder: Path, now: pd.Timestamp) -> list[dict]:
     final, runs = _read(folder / "final.csv"), _read(folder / "runs.csv")
-    quality = _read(folder / "quality.csv")
     local = now.tz_convert(LOCAL_TZ)
     today = local.tz_localize(None).normalize()
+    last = today + pd.Timedelta(days=1 if local.hour + local.minute / 60 >= CHECK_FROM else 0)
     alerts = []
+    for date in pd.date_range(FIRST_DAY, last):
+        day = f"{date:%Y-%m-%d}"
+        if not final.empty:
+            own = final[(final["delivery_day"] == day) & final["model"].isin(LINES)]
+            if own["on_time"].astype(bool).any():
+                continue
 
-    def add(day, kind, source, message):
-        alerts.append({"delivery day": day, "alert": kind, "source": source, "message": message})
-
-    if not final.empty:
-        last = today + pd.Timedelta(days=1 if local.hour + local.minute / 60 >= CHECK_FROM else 0)
-        for date in pd.date_range(final["delivery_day"].min(), last):
-            day = f"{date:%Y-%m-%d}"
-            for line, prefix in LINES.items():
-                own = final[(final["delivery_day"] == day) & (final["model"] == line)]
-                if len(own) and own["on_time"].astype(bool).all():
-                    continue
-                reason = "made after the auction" if len(own) else "no forecast at all"
-                if not runs.empty:
-                    tried = runs[(runs["delivery_day"] == day)
-                                 & runs["model"].str.startswith(prefix)
-                                 & runs["status"].str.startswith(("skipped", "failed"))]
-                    if len(tried):
-                        row = tried.iloc[0]
-                        reason += f"; {row['model']}: {row['status']}"
-                add(day, "forecast missing", line, reason)
-
-    if not runs.empty:
-        failed = runs[runs["status"].str.startswith("failed")]
-        for row in failed.drop_duplicates(["delivery_day", "model"]).itertuples():
-            add(row.delivery_day, "model failed", row.model, row.status)
-
-    if not quality.empty:
-        early = quality[(_local(quality["checked_at"]).dt.hour < 12)
-                        & (quality["status"] == "FAIL")
-                        & quality["source"].isin(["prices", "load"])].copy()
-        if len(early):
-            checked = _local(early["checked_at"])
-            early["day"] = (checked + pd.Timedelta(days=1)).dt.strftime("%Y-%m-%d")
-            for row in early.drop_duplicates(["day", "source"], keep="last").itertuples():
-                add(row.day, "data missing", row.source,
-                    f"{row.note} (checked {row.checked_at} UTC)")
-
-    return sorted(alerts, key=lambda a: a["delivery day"], reverse=True)
+        # the time and reason of the last attempt before the auction
+        deadline = (date - pd.Timedelta(hours=12)).tz_localize(LOCAL_TZ)
+        time, reason = f"{deadline:%d.%m %H:%M}", "no run before the auction"
+        if not runs.empty:
+            started = pd.to_datetime(runs["run_at"], utc=True)
+            tried = runs[(runs["delivery_day"] == day) & (started < deadline)]
+            if len(tried):
+                latest = tried[tried["run_at"] == tried["run_at"].max()]
+                stamp = pd.Timestamp(latest["run_at"].iloc[0], tz="UTC").tz_convert(LOCAL_TZ)
+                time = f"{stamp:%d.%m %H:%M}"
+                problems = latest[latest["model"].str.startswith(("lear", "lgbm"))
+                                  & latest["status"].str.startswith(("skipped", "failed"))]
+                reason = "; ".join(
+                    f"{row.model}: {row.status}" for row in problems.itertuples()
+                ) or "the run stored no forecast"
+        alerts.append({"time (Germany)": time, "delivery day": day,
+                       "alert": "no LEAR and no LightGBM forecast", "reason": reason})
+    return alerts[::-1]

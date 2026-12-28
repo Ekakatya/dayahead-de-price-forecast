@@ -103,7 +103,7 @@ h2[id^=title_]{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 <section><h2>Model runs</h2><div class="t" id="runs"></div></section></div>
 <div id="alerts" hidden>
 <section><h2>Alerts by delivery day</h2>
-<p>Forecast missing: LEAR or LightGBM had nothing before the 12:00 auction.</p>
+<p>Raised only if neither LEAR nor LightGBM had a forecast before the 12:00 auction.</p>
 <div class="t" id="alert_list"></div></section></div>
 <div id="checks" hidden>
 <section id="overview"></section>
