@@ -1,0 +1,1405 @@
+day,block,test,source,status,value,detail
+2026-09-30,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-09-30,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-09-30,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-09-30,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-09-30,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-09-30,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-09-30,data,freshness,co2,PASS,1 d,"last value 2026-09-29, limit 35 days"
+2026-09-30,data,freshness,ttf,PASS,1 d,"last value 2026-09-29, limit 10 days"
+2026-09-30,data,jump against last week,load,PASS,-0.3%,"daily mean 53953 MW, a week earlier 54096 MW"
+2026-09-30,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-09-30,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-09-30,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-09-30,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 45483 repeated 0.25 h from 00:00
+2026-09-30,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 113 repeated 0.25 h from 00:00
+2026-09-30,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 56 repeated 0.25 h from 07:00
+2026-10-01,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-01,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-01,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-01,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-01,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-01,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-01,data,freshness,co2,PASS,1 d,"last value 2026-09-30, limit 35 days"
+2026-10-01,data,freshness,ttf,PASS,1 d,"last value 2026-09-30, limit 10 days"
+2026-10-01,data,jump against last week,load,PASS,-0.7%,"daily mean 53456 MW, a week earlier 53812 MW"
+2026-10-01,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-01,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-01,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-01,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 44809 repeated 0.25 h from 00:00
+2026-10-01,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 166 repeated 0.25 h from 00:00
+2026-10-01,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 30 repeated 0.25 h from 07:00
+2026-10-02,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-02,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-02,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-02,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-02,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-02,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-02,data,freshness,co2,PASS,1 d,"last value 2026-10-01, limit 35 days"
+2026-10-02,data,freshness,ttf,PASS,1 d,"last value 2026-10-01, limit 10 days"
+2026-10-02,data,jump against last week,load,PASS,+0.3%,"daily mean 52766 MW, a week earlier 52585 MW"
+2026-10-02,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-02,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-02,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-02,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 45055 repeated 0.25 h from 00:00
+2026-10-02,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 185 repeated 0.25 h from 00:00
+2026-10-02,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 26 repeated 0.25 h from 07:00
+2026-10-03,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-03,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-03,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-03,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-03,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-03,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-03,data,freshness,co2,PASS,1 d,"last value 2026-10-02, limit 35 days"
+2026-10-03,data,freshness,ttf,PASS,1 d,"last value 2026-10-02, limit 10 days"
+2026-10-03,data,jump against last week,load,PASS,-7.0%,"daily mean 42828 MW, a week earlier 46030 MW"
+2026-10-03,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-03,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-03,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-03,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 42162 repeated 0.25 h from 00:00
+2026-10-03,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 205 repeated 0.25 h from 00:00
+2026-10-03,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 38 repeated 0.25 h from 07:00
+2026-10-04,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-04,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-04,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-04,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-04,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-04,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-04,data,freshness,co2,PASS,2 d,"last value 2026-10-02, limit 35 days"
+2026-10-04,data,freshness,ttf,PASS,2 d,"last value 2026-10-02, limit 10 days"
+2026-10-04,data,jump against last week,load,PASS,+0.6%,"daily mean 45546 MW, a week earlier 45287 MW"
+2026-10-04,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-04,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-04,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-04,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 42137 repeated 0.25 h from 00:00
+2026-10-04,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 176 repeated 0.5 h from 04:00
+2026-10-04,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 47 repeated 0.25 h from 07:00
+2026-10-05,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-05,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-05,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-05,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-05,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-05,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-05,data,freshness,co2,PASS,3 d,"last value 2026-10-02, limit 35 days"
+2026-10-05,data,freshness,ttf,PASS,3 d,"last value 2026-10-02, limit 10 days"
+2026-10-05,data,jump against last week,load,PASS,+4.6%,"daily mean 55527 MW, a week earlier 53094 MW"
+2026-10-05,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-05,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-05,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-05,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 43082 repeated 0.25 h from 00:00
+2026-10-05,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 161 repeated 0.25 h from 00:00
+2026-10-05,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 49 repeated 0.25 h from 07:00
+2026-10-06,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-06,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-06,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-06,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-06,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-06,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-06,data,freshness,co2,PASS,1 d,"last value 2026-10-05, limit 35 days"
+2026-10-06,data,freshness,ttf,PASS,1 d,"last value 2026-10-05, limit 10 days"
+2026-10-06,data,jump against last week,load,PASS,+3.2%,"daily mean 55250 MW, a week earlier 53557 MW"
+2026-10-06,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-06,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-06,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-06,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 47154 repeated 0.25 h from 00:00
+2026-10-06,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 161 repeated 0.25 h from 00:00
+2026-10-06,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 59 repeated 0.25 h from 07:00
+2026-10-07,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-07,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-07,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-07,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-07,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-07,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-07,data,freshness,co2,PASS,1 d,"last value 2026-10-06, limit 35 days"
+2026-10-07,data,freshness,ttf,PASS,1 d,"last value 2026-10-06, limit 10 days"
+2026-10-07,data,jump against last week,load,PASS,+1.8%,"daily mean 54905 MW, a week earlier 53953 MW"
+2026-10-07,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-07,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-07,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-07,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 46562 repeated 0.25 h from 00:00
+2026-10-07,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 210 repeated 0.25 h from 00:00
+2026-10-07,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 38 repeated 0.25 h from 07:00
+2026-10-08,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-08,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-08,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-08,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-08,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-08,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-08,data,freshness,co2,PASS,1 d,"last value 2026-10-07, limit 35 days"
+2026-10-08,data,freshness,ttf,PASS,1 d,"last value 2026-10-07, limit 10 days"
+2026-10-08,data,jump against last week,load,PASS,+3.3%,"daily mean 55205 MW, a week earlier 53456 MW"
+2026-10-08,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-08,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-08,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-08,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 47253 repeated 0.25 h from 00:00
+2026-10-08,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 178 repeated 0.25 h from 00:00
+2026-10-08,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 17 repeated 0.25 h from 07:00
+2026-10-09,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-09,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-09,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-09,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-09,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-09,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-09,data,freshness,co2,PASS,1 d,"last value 2026-10-08, limit 35 days"
+2026-10-09,data,freshness,ttf,PASS,1 d,"last value 2026-10-08, limit 10 days"
+2026-10-09,data,jump against last week,load,PASS,+3.6%,"daily mean 54640 MW, a week earlier 52766 MW"
+2026-10-09,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-09,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-09,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-09,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 46315 repeated 0.25 h from 00:00
+2026-10-09,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 107 repeated 0.25 h from 00:00
+2026-10-09,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 33 repeated 0.25 h from 07:00
+2026-10-10,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-10,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-10,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-10,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-10,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-10,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-10,data,freshness,co2,PASS,1 d,"last value 2026-10-09, limit 35 days"
+2026-10-10,data,freshness,ttf,PASS,1 d,"last value 2026-10-09, limit 10 days"
+2026-10-10,data,jump against last week,load,PASS,+9.5%,"daily mean 46904 MW, a week earlier 42828 MW"
+2026-10-10,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-10,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-10,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-10,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 44996 repeated 0.25 h from 00:00
+2026-10-10,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 18 repeated 0.5 h from 04:15
+2026-10-10,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 7 repeated 0.25 h from 07:00
+2026-10-11,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-11,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-11,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-11,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-11,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-11,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-11,data,freshness,co2,PASS,2 d,"last value 2026-10-09, limit 35 days"
+2026-10-11,data,freshness,ttf,PASS,2 d,"last value 2026-10-09, limit 10 days"
+2026-10-11,data,jump against last week,load,PASS,+4.0%,"daily mean 47377 MW, a week earlier 45546 MW"
+2026-10-11,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-11,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-11,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-11,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 43408 repeated 0.25 h from 00:00
+2026-10-11,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 142 repeated 0.25 h from 00:00
+2026-10-11,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 13 repeated 0.25 h from 07:00
+2026-10-12,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-12,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-12,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-12,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-12,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-12,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-12,data,freshness,co2,PASS,3 d,"last value 2026-10-09, limit 35 days"
+2026-10-12,data,freshness,ttf,PASS,3 d,"last value 2026-10-09, limit 10 days"
+2026-10-12,data,jump against last week,load,PASS,+1.0%,"daily mean 56056 MW, a week earlier 55527 MW"
+2026-10-12,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-12,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-12,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-12,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 44095 repeated 0.25 h from 00:00
+2026-10-12,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 179 repeated 0.25 h from 00:00
+2026-10-12,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 21 repeated 0.25 h from 07:00
+2026-10-13,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-13,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-13,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-13,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-13,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-13,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-13,data,freshness,co2,PASS,1 d,"last value 2026-10-12, limit 35 days"
+2026-10-13,data,freshness,ttf,PASS,1 d,"last value 2026-10-12, limit 10 days"
+2026-10-13,data,jump against last week,load,PASS,+2.3%,"daily mean 56528 MW, a week earlier 55250 MW"
+2026-10-13,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-13,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-13,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-13,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 48017 repeated 0.25 h from 00:00
+2026-10-13,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 192 repeated 0.25 h from 00:00
+2026-10-13,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 29 repeated 0.25 h from 07:00
+2026-10-14,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-14,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-14,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-14,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-14,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-14,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-14,data,freshness,co2,PASS,1 d,"last value 2026-10-13, limit 35 days"
+2026-10-14,data,freshness,ttf,PASS,1 d,"last value 2026-10-13, limit 10 days"
+2026-10-14,data,jump against last week,load,PASS,+3.1%,"daily mean 56620 MW, a week earlier 54905 MW"
+2026-10-14,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-14,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-14,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-14,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 47875 repeated 0.25 h from 00:00
+2026-10-14,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 299 repeated 0.5 h from 19:30
+2026-10-14,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 8 repeated 0.25 h from 07:00
+2026-10-15,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-15,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-15,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-15,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-15,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-15,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-15,data,freshness,co2,PASS,1 d,"last value 2026-10-14, limit 35 days"
+2026-10-15,data,freshness,ttf,PASS,1 d,"last value 2026-10-14, limit 10 days"
+2026-10-15,data,jump against last week,load,PASS,+0.2%,"daily mean 55290 MW, a week earlier 55205 MW"
+2026-10-15,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-15,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-15,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-15,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 47143 repeated 0.25 h from 00:00
+2026-10-15,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 200 repeated 0.25 h from 00:00
+2026-10-15,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 12 repeated 0.25 h from 07:00
+2026-10-16,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-16,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-16,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-16,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-16,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-16,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-16,data,freshness,co2,PASS,1 d,"last value 2026-10-15, limit 35 days"
+2026-10-16,data,freshness,ttf,PASS,1 d,"last value 2026-10-15, limit 10 days"
+2026-10-16,data,jump against last week,load,PASS,+1.3%,"daily mean 55363 MW, a week earlier 54640 MW"
+2026-10-16,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-16,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-16,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-16,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 46903 repeated 0.25 h from 00:00
+2026-10-16,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 219 repeated 0.25 h from 00:00
+2026-10-16,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 10 repeated 0.25 h from 07:00
+2026-10-17,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-17,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-17,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-17,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-17,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-17,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-17,data,freshness,co2,PASS,1 d,"last value 2026-10-16, limit 35 days"
+2026-10-17,data,freshness,ttf,PASS,1 d,"last value 2026-10-16, limit 10 days"
+2026-10-17,data,jump against last week,load,PASS,+1.4%,"daily mean 47573 MW, a week earlier 46904 MW"
+2026-10-17,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-17,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-17,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-17,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 45168 repeated 0.25 h from 00:00
+2026-10-17,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 209 repeated 0.25 h from 00:00
+2026-10-17,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 6 repeated 0.25 h from 07:00
+2026-10-18,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-18,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-18,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-18,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-18,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-18,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-18,data,freshness,co2,PASS,2 d,"last value 2026-10-16, limit 35 days"
+2026-10-18,data,freshness,ttf,PASS,2 d,"last value 2026-10-16, limit 10 days"
+2026-10-18,data,jump against last week,load,PASS,-2.1%,"daily mean 46375 MW, a week earlier 47377 MW"
+2026-10-18,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-18,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-18,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-18,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 41586 repeated 0.25 h from 00:00
+2026-10-18,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 153 repeated 0.25 h from 00:00
+2026-10-18,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 1 repeated 0.25 h from 07:00
+2026-10-19,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-19,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-19,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-19,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-19,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-19,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-19,data,freshness,co2,PASS,3 d,"last value 2026-10-16, limit 35 days"
+2026-10-19,data,freshness,ttf,PASS,3 d,"last value 2026-10-16, limit 10 days"
+2026-10-19,data,jump against last week,load,PASS,+0.3%,"daily mean 56230 MW, a week earlier 56056 MW"
+2026-10-19,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-19,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-19,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-19,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 43619 repeated 0.25 h from 00:00
+2026-10-19,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 188 repeated 0.25 h from 00:00
+2026-10-19,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 2 repeated 0.25 h from 07:00
+2026-10-20,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-20,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-20,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-20,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-20,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-20,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-20,data,freshness,co2,PASS,1 d,"last value 2026-10-19, limit 35 days"
+2026-10-20,data,freshness,ttf,PASS,1 d,"last value 2026-10-19, limit 10 days"
+2026-10-20,data,jump against last week,load,PASS,+0.3%,"daily mean 56682 MW, a week earlier 56528 MW"
+2026-10-20,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-20,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-20,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-20,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 48009 repeated 0.25 h from 00:00
+2026-10-20,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 173 repeated 0.25 h from 00:00
+2026-10-20,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 3 repeated 0.25 h from 07:30
+2026-10-21,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-21,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-21,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-21,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-21,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-21,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-21,data,freshness,co2,PASS,1 d,"last value 2026-10-20, limit 35 days"
+2026-10-21,data,freshness,ttf,PASS,1 d,"last value 2026-10-20, limit 10 days"
+2026-10-21,data,jump against last week,load,PASS,-0.6%,"daily mean 56283 MW, a week earlier 56620 MW"
+2026-10-21,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-21,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-21,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-21,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 47516 repeated 0.25 h from 00:00
+2026-10-21,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 175 repeated 0.25 h from 00:00
+2026-10-21,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 3 repeated 0.25 h from 07:30
+2026-10-22,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-22,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-22,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-22,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-22,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-22,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-22,data,freshness,co2,PASS,2 d,"last value 2026-10-20, limit 35 days"
+2026-10-22,data,freshness,ttf,PASS,1 d,"last value 2026-10-21, limit 10 days"
+2026-10-22,data,jump against last week,load,PASS,+0.5%,"daily mean 55563 MW, a week earlier 55290 MW"
+2026-10-22,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-22,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-22,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-22,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 47416 repeated 0.25 h from 00:00
+2026-10-22,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 128 repeated 0.25 h from 00:00
+2026-10-22,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 1 repeated 0.25 h from 07:30
+2026-10-23,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-23,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-23,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-23,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-23,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-23,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-23,data,freshness,co2,PASS,1 d,"last value 2026-10-22, limit 35 days"
+2026-10-23,data,freshness,ttf,PASS,1 d,"last value 2026-10-22, limit 10 days"
+2026-10-23,data,jump against last week,load,PASS,+1.0%,"daily mean 55936 MW, a week earlier 55363 MW"
+2026-10-23,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-23,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-23,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-23,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 48644 repeated 0.25 h from 00:00
+2026-10-23,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 174 repeated 0.25 h from 00:00
+2026-10-23,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:30
+2026-10-24,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-24,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-24,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-24,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-24,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-24,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-24,data,freshness,co2,PASS,1 d,"last value 2026-10-23, limit 35 days"
+2026-10-24,data,freshness,ttf,PASS,1 d,"last value 2026-10-23, limit 10 days"
+2026-10-24,data,jump against last week,load,PASS,+3.6%,"daily mean 49276 MW, a week earlier 47573 MW"
+2026-10-24,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-24,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-24,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-24,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 47522 repeated 0.25 h from 00:00
+2026-10-24,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 50 repeated 0.5 h from 08:45
+2026-10-24,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:30
+2026-10-25,data,completeness,load,PASS,100.0%,load_forecast_mw: 100 of 100 values
+2026-10-25,data,completeness,prices,PASS,100.0%,price_eur_mwh: 100 of 100 values
+2026-10-25,data,completeness,wind_solar,PASS,100.0%,solar_mw: 100 of 100 values
+2026-10-25,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-25,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-25,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-25,data,freshness,co2,PASS,2 d,"last value 2026-10-23, limit 35 days"
+2026-10-25,data,freshness,ttf,PASS,2 d,"last value 2026-10-23, limit 10 days"
+2026-10-25,data,jump against last week,load,PASS,+2.8%,"daily mean 47551 MW, a week earlier 46248 MW"
+2026-10-25,data,physical bounds,load,PASS,0,0 violations in 100 values
+2026-10-25,data,physical bounds,prices,PASS,0,0 violations in 100 values
+2026-10-25,data,physical bounds,wind_solar,PASS,0,0 violations in 300 values
+2026-10-25,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 43046 repeated 0.25 h from 00:00
+2026-10-25,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: -0 repeated 0.5 h from 14:00
+2026-10-25,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 9 repeated 0.25 h from 06:45
+2026-10-26,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-26,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-26,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-26,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-26,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-26,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-26,data,freshness,co2,PASS,3 d,"last value 2026-10-23, limit 35 days"
+2026-10-26,data,freshness,ttf,PASS,3 d,"last value 2026-10-23, limit 10 days"
+2026-10-26,data,jump against last week,load,PASS,+1.1%,"daily mean 57015 MW, a week earlier 56406 MW"
+2026-10-26,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-26,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-26,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-26,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 44277 repeated 0.25 h from 00:00
+2026-10-26,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 26 repeated 0.25 h from 00:00
+2026-10-26,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 88 repeated 0.25 h from 06:45
+2026-10-27,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-27,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-27,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-27,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-27,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-27,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-27,data,freshness,co2,PASS,1 d,"last value 2026-10-26, limit 35 days"
+2026-10-27,data,freshness,ttf,PASS,1 d,"last value 2026-10-26, limit 10 days"
+2026-10-27,data,jump against last week,load,PASS,-1.3%,"daily mean 55931 MW, a week earlier 56668 MW"
+2026-10-27,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-27,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-27,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-27,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 46411 repeated 0.25 h from 00:00
+2026-10-27,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 50 repeated 0.5 h from 12:45
+2026-10-27,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 44 repeated 0.25 h from 06:45
+2026-10-28,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-28,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-28,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-28,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-28,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-28,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-28,data,freshness,co2,PASS,1 d,"last value 2026-10-27, limit 35 days"
+2026-10-28,data,freshness,ttf,PASS,1 d,"last value 2026-10-27, limit 10 days"
+2026-10-28,data,jump against last week,load,PASS,-0.2%,"daily mean 56135 MW, a week earlier 56256 MW"
+2026-10-28,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-28,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-28,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-28,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 45938 repeated 0.25 h from 00:00
+2026-10-28,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 222 repeated 0.25 h from 00:00
+2026-10-28,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 19 repeated 0.25 h from 06:45
+2026-10-29,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-29,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-29,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-29,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-29,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-29,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-29,data,freshness,co2,PASS,1 d,"last value 2026-10-28, limit 35 days"
+2026-10-29,data,freshness,ttf,PASS,1 d,"last value 2026-10-28, limit 10 days"
+2026-10-29,data,jump against last week,load,PASS,+1.3%,"daily mean 56336 MW, a week earlier 55618 MW"
+2026-10-29,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-29,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-29,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-29,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 46969 repeated 0.25 h from 00:00
+2026-10-29,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 240 repeated 0.25 h from 00:00
+2026-10-29,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 9 repeated 0.25 h from 06:45
+2026-10-30,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-30,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-30,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-30,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-30,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-30,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-30,data,freshness,co2,PASS,1 d,"last value 2026-10-29, limit 35 days"
+2026-10-30,data,freshness,ttf,PASS,1 d,"last value 2026-10-29, limit 10 days"
+2026-10-30,data,jump against last week,load,PASS,-0.7%,"daily mean 55535 MW, a week earlier 55908 MW"
+2026-10-30,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-30,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-30,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-30,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 47738 repeated 0.25 h from 00:00
+2026-10-30,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 253 repeated 0.25 h from 00:00
+2026-10-30,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 3 repeated 0.25 h from 06:45
+2026-10-31,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-10-31,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-10-31,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-10-31,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-31,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-31,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-10-31,data,freshness,co2,PASS,1 d,"last value 2026-10-30, limit 35 days"
+2026-10-31,data,freshness,ttf,PASS,1 d,"last value 2026-10-30, limit 10 days"
+2026-10-31,data,jump against last week,load,PASS,+0.9%,"daily mean 49527 MW, a week earlier 49076 MW"
+2026-10-31,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-10-31,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-10-31,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-10-31,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 46028 repeated 0.25 h from 00:00
+2026-10-31,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 299 repeated 0.5 h from 19:00
+2026-10-31,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 1 repeated 0.25 h from 06:45
+2026-11-01,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-01,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-01,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-01,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-01,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-01,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-01,data,freshness,co2,PASS,2 d,"last value 2026-10-30, limit 35 days"
+2026-11-01,data,freshness,ttf,PASS,2 d,"last value 2026-10-30, limit 10 days"
+2026-11-01,data,jump against last week,load,PASS,+0.4%,"daily mean 47985 MW, a week earlier 47770 MW"
+2026-11-01,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-01,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-01,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-01,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 43811 repeated 0.25 h from 00:00
+2026-11-01,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 300 repeated 0.5 h from 18:00
+2026-11-01,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 06:45
+2026-11-02,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-02,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-02,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-02,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-02,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-02,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-02,data,freshness,co2,PASS,3 d,"last value 2026-10-30, limit 35 days"
+2026-11-02,data,freshness,ttf,PASS,3 d,"last value 2026-10-30, limit 10 days"
+2026-11-02,data,jump against last week,load,PASS,+0.8%,"daily mean 57468 MW, a week earlier 57015 MW"
+2026-11-02,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-02,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-02,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-02,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 44853 repeated 0.25 h from 00:00
+2026-11-02,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 251 repeated 0.25 h from 00:00
+2026-11-02,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 06:45
+2026-11-03,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-03,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-03,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-03,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-03,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-03,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-03,data,freshness,co2,PASS,1 d,"last value 2026-11-02, limit 35 days"
+2026-11-03,data,freshness,ttf,PASS,1 d,"last value 2026-11-02, limit 10 days"
+2026-11-03,data,jump against last week,load,PASS,+4.1%,"daily mean 58230 MW, a week earlier 55931 MW"
+2026-11-03,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-03,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-03,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-03,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 49907 repeated 0.25 h from 00:00
+2026-11-03,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 222 repeated 0.25 h from 00:00
+2026-11-03,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 06:45
+2026-11-04,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-04,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-04,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-04,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-04,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-04,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-04,data,freshness,co2,PASS,1 d,"last value 2026-11-03, limit 35 days"
+2026-11-04,data,freshness,ttf,PASS,1 d,"last value 2026-11-03, limit 10 days"
+2026-11-04,data,jump against last week,load,PASS,+3.8%,"daily mean 58279 MW, a week earlier 56135 MW"
+2026-11-04,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-04,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-04,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-04,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 48826 repeated 0.25 h from 00:00
+2026-11-04,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 201 repeated 0.25 h from 00:00
+2026-11-04,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 88 repeated 0.25 h from 07:00
+2026-11-05,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-05,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-05,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-05,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-05,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-05,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-05,data,freshness,co2,PASS,2 d,"last value 2026-11-03, limit 35 days"
+2026-11-05,data,freshness,ttf,PASS,1 d,"last value 2026-11-04, limit 10 days"
+2026-11-05,data,jump against last week,load,PASS,+3.0%,"daily mean 58020 MW, a week earlier 56336 MW"
+2026-11-05,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-05,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-05,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-05,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 49403 repeated 0.25 h from 00:00
+2026-11-05,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 203 repeated 0.25 h from 00:00
+2026-11-05,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 169 repeated 0.25 h from 07:00
+2026-11-06,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-06,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-06,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-06,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-06,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-06,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-06,data,freshness,co2,PASS,1 d,"last value 2026-11-05, limit 35 days"
+2026-11-06,data,freshness,ttf,PASS,1 d,"last value 2026-11-05, limit 10 days"
+2026-11-06,data,jump against last week,load,PASS,+5.6%,"daily mean 58640 MW, a week earlier 55535 MW"
+2026-11-06,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-06,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-06,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-06,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 49863 repeated 0.25 h from 00:00
+2026-11-06,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 247 repeated 0.25 h from 00:00
+2026-11-06,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 103 repeated 0.25 h from 07:00
+2026-11-07,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-07,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-07,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-07,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-07,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-07,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-07,data,freshness,co2,PASS,1 d,"last value 2026-11-06, limit 35 days"
+2026-11-07,data,freshness,ttf,PASS,1 d,"last value 2026-11-06, limit 10 days"
+2026-11-07,data,jump against last week,load,PASS,+3.5%,"daily mean 51281 MW, a week earlier 49527 MW"
+2026-11-07,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-07,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-07,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-07,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 49020 repeated 0.25 h from 00:00
+2026-11-07,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 231 repeated 0.5 h from 04:15
+2026-11-07,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 40 repeated 0.25 h from 07:00
+2026-11-08,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-08,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-08,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-08,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-08,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-08,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-08,data,freshness,co2,PASS,2 d,"last value 2026-11-06, limit 35 days"
+2026-11-08,data,freshness,ttf,PASS,2 d,"last value 2026-11-06, limit 10 days"
+2026-11-08,data,jump against last week,load,PASS,+5.4%,"daily mean 50557 MW, a week earlier 47985 MW"
+2026-11-08,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-08,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-08,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-08,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 45346 repeated 0.25 h from 00:00
+2026-11-08,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 252 repeated 0.25 h from 00:00
+2026-11-08,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 38 repeated 0.25 h from 07:00
+2026-11-09,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-09,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-09,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-09,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-09,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-09,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-09,data,freshness,co2,PASS,3 d,"last value 2026-11-06, limit 35 days"
+2026-11-09,data,freshness,ttf,PASS,3 d,"last value 2026-11-06, limit 10 days"
+2026-11-09,data,jump against last week,load,PASS,+3.5%,"daily mean 59452 MW, a week earlier 57468 MW"
+2026-11-09,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-09,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-09,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-09,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 46573 repeated 0.25 h from 00:00
+2026-11-09,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 228 repeated 0.5 h from 02:15
+2026-11-09,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 28 repeated 0.25 h from 07:00
+2026-11-10,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-10,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-10,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-10,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-10,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-10,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-10,data,freshness,co2,PASS,1 d,"last value 2026-11-09, limit 35 days"
+2026-11-10,data,freshness,ttf,PASS,1 d,"last value 2026-11-09, limit 10 days"
+2026-11-10,data,jump against last week,load,PASS,+3.7%,"daily mean 60409 MW, a week earlier 58230 MW"
+2026-11-10,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-10,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-10,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-10,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 52276 repeated 0.25 h from 00:00
+2026-11-10,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 271 repeated 0.25 h from 00:00
+2026-11-10,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 12 repeated 0.25 h from 07:00
+2026-11-11,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-11,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-11,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-11,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-11,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-11,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-11,data,freshness,co2,PASS,1 d,"last value 2026-11-10, limit 35 days"
+2026-11-11,data,freshness,ttf,PASS,1 d,"last value 2026-11-10, limit 10 days"
+2026-11-11,data,jump against last week,load,PASS,+2.5%,"daily mean 59736 MW, a week earlier 58279 MW"
+2026-11-11,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-11,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-11,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-11,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 51617 repeated 0.25 h from 00:00
+2026-11-11,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 231 repeated 0.25 h from 00:00
+2026-11-11,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 8 repeated 0.25 h from 07:00
+2026-11-12,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-12,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-12,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-12,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-12,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-12,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-12,data,freshness,co2,PASS,1 d,"last value 2026-11-11, limit 35 days"
+2026-11-12,data,freshness,ttf,PASS,1 d,"last value 2026-11-11, limit 10 days"
+2026-11-12,data,jump against last week,load,PASS,+1.5%,"daily mean 58866 MW, a week earlier 58020 MW"
+2026-11-12,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-12,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-12,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-12,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 50116 repeated 0.25 h from 00:00
+2026-11-12,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 225 repeated 0.25 h from 00:00
+2026-11-12,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 8 repeated 0.25 h from 07:00
+2026-11-13,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-13,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-13,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-13,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-13,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-13,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-13,data,freshness,co2,PASS,1 d,"last value 2026-11-12, limit 35 days"
+2026-11-13,data,freshness,ttf,PASS,1 d,"last value 2026-11-12, limit 10 days"
+2026-11-13,data,jump against last week,load,PASS,+4.1%,"daily mean 61022 MW, a week earlier 58640 MW"
+2026-11-13,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-13,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-13,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-13,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 51865 repeated 0.25 h from 00:00
+2026-11-13,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 145 repeated 0.25 h from 00:00
+2026-11-13,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 34 repeated 0.25 h from 07:00
+2026-11-14,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-14,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-14,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-14,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-14,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-14,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-14,data,freshness,co2,PASS,1 d,"last value 2026-11-13, limit 35 days"
+2026-11-14,data,freshness,ttf,PASS,1 d,"last value 2026-11-13, limit 10 days"
+2026-11-14,data,jump against last week,load,PASS,+2.9%,"daily mean 52769 MW, a week earlier 51281 MW"
+2026-11-14,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-14,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-14,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-14,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 50220 repeated 0.25 h from 00:00
+2026-11-14,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 202 repeated 0.25 h from 00:00
+2026-11-14,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 63 repeated 0.25 h from 07:00
+2026-11-15,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-15,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-15,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-15,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-15,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-15,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-15,data,freshness,co2,PASS,2 d,"last value 2026-11-13, limit 35 days"
+2026-11-15,data,freshness,ttf,PASS,2 d,"last value 2026-11-13, limit 10 days"
+2026-11-15,data,jump against last week,load,PASS,+1.0%,"daily mean 51058 MW, a week earlier 50557 MW"
+2026-11-15,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-15,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-15,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-15,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 46258 repeated 0.25 h from 00:00
+2026-11-15,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 176 repeated 0.25 h from 00:00
+2026-11-15,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 36 repeated 0.25 h from 07:00
+2026-11-16,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-16,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-16,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-16,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-16,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-16,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-16,data,freshness,co2,PASS,3 d,"last value 2026-11-13, limit 35 days"
+2026-11-16,data,freshness,ttf,PASS,3 d,"last value 2026-11-13, limit 10 days"
+2026-11-16,data,jump against last week,load,PASS,+2.0%,"daily mean 60620 MW, a week earlier 59452 MW"
+2026-11-16,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-16,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-16,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-16,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 46786 repeated 0.25 h from 00:00
+2026-11-16,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 115 repeated 0.5 h from 04:30
+2026-11-16,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 20 repeated 0.25 h from 07:00
+2026-11-17,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-17,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-17,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-17,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-17,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-17,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-17,data,freshness,co2,PASS,1 d,"last value 2026-11-16, limit 35 days"
+2026-11-17,data,freshness,ttf,PASS,1 d,"last value 2026-11-16, limit 10 days"
+2026-11-17,data,jump against last week,load,PASS,-0.2%,"daily mean 60278 MW, a week earlier 60409 MW"
+2026-11-17,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-17,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-17,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-17,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 51456 repeated 0.25 h from 00:00
+2026-11-17,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 206 repeated 0.25 h from 00:00
+2026-11-17,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 5 repeated 0.25 h from 07:00
+2026-11-18,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-18,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-18,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-18,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-18,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-18,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-18,data,freshness,co2,PASS,1 d,"last value 2026-11-17, limit 35 days"
+2026-11-18,data,freshness,ttf,PASS,1 d,"last value 2026-11-17, limit 10 days"
+2026-11-18,data,jump against last week,load,PASS,+0.9%,"daily mean 60249 MW, a week earlier 59736 MW"
+2026-11-18,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-18,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-18,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-18,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 50242 repeated 0.25 h from 00:00
+2026-11-18,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 122 repeated 0.5 h from 12:30
+2026-11-18,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 15 repeated 0.25 h from 07:00
+2026-11-19,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-19,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-19,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-19,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-19,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-19,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-19,data,freshness,co2,PASS,2 d,"last value 2026-11-17, limit 35 days"
+2026-11-19,data,freshness,ttf,PASS,1 d,"last value 2026-11-18, limit 10 days"
+2026-11-19,data,jump against last week,load,PASS,+5.8%,"daily mean 62304 MW, a week earlier 58866 MW"
+2026-11-19,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-19,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-19,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-19,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 50898 repeated 0.25 h from 00:00
+2026-11-19,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 168 repeated 0.25 h from 00:00
+2026-11-19,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 5 repeated 0.25 h from 07:00
+2026-11-20,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-20,data,completeness,prices,FAIL,0.0%,"price_eur_mwh: 0 of 96 values, gaps 00:00-23:00"
+2026-11-20,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-20,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-20,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-20,data,freshness,co2,PASS,1 d,"last value 2026-11-19, limit 35 days"
+2026-11-20,data,freshness,ttf,PASS,1 d,"last value 2026-11-19, limit 10 days"
+2026-11-20,data,jump against last week,load,PASS,+1.7%,"daily mean 62078 MW, a week earlier 61022 MW"
+2026-11-20,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-20,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-20,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 53292 repeated 0.25 h from 00:00
+2026-11-20,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 7 repeated 0.25 h from 07:00
+2026-11-21,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-21,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-21,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-21,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-21,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-21,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-21,data,freshness,co2,PASS,1 d,"last value 2026-11-20, limit 35 days"
+2026-11-21,data,freshness,ttf,PASS,1 d,"last value 2026-11-20, limit 10 days"
+2026-11-21,data,jump against last week,load,PASS,-0.4%,"daily mean 52532 MW, a week earlier 52769 MW"
+2026-11-21,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-21,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-21,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-21,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 48763 repeated 0.25 h from 00:00
+2026-11-21,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 193 repeated 0.25 h from 00:00
+2026-11-21,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 15 repeated 0.25 h from 07:00
+2026-11-22,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-22,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-22,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-22,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-22,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-22,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-22,data,freshness,co2,PASS,2 d,"last value 2026-11-20, limit 35 days"
+2026-11-22,data,freshness,ttf,PASS,2 d,"last value 2026-11-20, limit 10 days"
+2026-11-22,data,jump against last week,load,PASS,-0.2%,"daily mean 50976 MW, a week earlier 51058 MW"
+2026-11-22,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-22,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-22,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-22,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 46116 repeated 0.25 h from 00:00
+2026-11-22,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 190 repeated 0.5 h from 01:15
+2026-11-22,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 11 repeated 0.25 h from 07:00
+2026-11-23,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-23,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-23,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-23,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-23,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-23,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-23,data,freshness,co2,PASS,3 d,"last value 2026-11-20, limit 35 days"
+2026-11-23,data,freshness,ttf,PASS,3 d,"last value 2026-11-20, limit 10 days"
+2026-11-23,data,jump against last week,load,PASS,+1.1%,"daily mean 61259 MW, a week earlier 60620 MW"
+2026-11-23,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-23,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-23,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-23,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 47264 repeated 0.25 h from 00:00
+2026-11-23,data,stuck values,prices,PASS,0.75 h,price_eur_mwh: 182 repeated 0.75 h from 02:30
+2026-11-23,data,stuck values,wind_solar,PASS,0.5 h,solar_mw: 2 repeated 0.5 h from 07:00
+2026-11-24,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-24,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-24,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-24,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-24,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-24,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-24,data,freshness,co2,PASS,1 d,"last value 2026-11-23, limit 35 days"
+2026-11-24,data,freshness,ttf,PASS,1 d,"last value 2026-11-23, limit 10 days"
+2026-11-24,data,jump against last week,load,PASS,+2.9%,"daily mean 62014 MW, a week earlier 60278 MW"
+2026-11-24,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-24,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-24,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-24,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 52644 repeated 0.25 h from 00:00
+2026-11-24,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 200 repeated 0.5 h from 04:30
+2026-11-24,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 16 repeated 0.25 h from 07:00
+2026-11-25,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-25,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-25,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-25,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-25,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-25,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-25,data,freshness,co2,PASS,2 d,"last value 2026-11-23, limit 35 days"
+2026-11-25,data,freshness,ttf,PASS,1 d,"last value 2026-11-24, limit 10 days"
+2026-11-25,data,jump against last week,load,PASS,+2.8%,"daily mean 61947 MW, a week earlier 60249 MW"
+2026-11-25,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-25,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-25,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-25,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 52628 repeated 0.25 h from 00:00
+2026-11-25,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 227 repeated 0.25 h from 00:00
+2026-11-25,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 5 repeated 0.25 h from 07:00
+2026-11-26,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-26,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-26,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-26,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-26,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-26,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-26,data,freshness,co2,PASS,1 d,"last value 2026-11-25, limit 35 days"
+2026-11-26,data,freshness,ttf,PASS,1 d,"last value 2026-11-25, limit 10 days"
+2026-11-26,data,jump against last week,load,PASS,+2.2%,"daily mean 63648 MW, a week earlier 62304 MW"
+2026-11-26,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-26,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-26,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-26,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 54281 repeated 0.25 h from 00:00
+2026-11-26,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 207 repeated 0.25 h from 00:00
+2026-11-26,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 9 repeated 0.25 h from 07:30
+2026-11-27,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-27,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-27,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-27,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-27,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-27,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-27,data,freshness,co2,PASS,1 d,"last value 2026-11-26, limit 35 days"
+2026-11-27,data,freshness,ttf,PASS,2 d,"last value 2026-11-25, limit 10 days"
+2026-11-27,data,jump against last week,load,PASS,+2.7%,"daily mean 63740 MW, a week earlier 62078 MW"
+2026-11-27,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-27,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-27,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-27,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 55000 repeated 0.25 h from 00:00
+2026-11-27,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 235 repeated 0.25 h from 00:00
+2026-11-27,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 7 repeated 0.25 h from 07:30
+2026-11-28,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-28,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-28,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-28,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-28,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-28,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-28,data,freshness,co2,PASS,1 d,"last value 2026-11-27, limit 35 days"
+2026-11-28,data,freshness,ttf,PASS,1 d,"last value 2026-11-27, limit 10 days"
+2026-11-28,data,jump against last week,load,PASS,+4.9%,"daily mean 55121 MW, a week earlier 52532 MW"
+2026-11-28,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-28,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-28,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-28,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 53156 repeated 0.25 h from 00:00
+2026-11-28,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 197 repeated 0.5 h from 03:30
+2026-11-28,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 2 repeated 0.25 h from 07:30
+2026-11-29,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-29,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-29,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-29,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-29,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-29,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-29,data,freshness,co2,PASS,2 d,"last value 2026-11-27, limit 35 days"
+2026-11-29,data,freshness,ttf,PASS,2 d,"last value 2026-11-27, limit 10 days"
+2026-11-29,data,jump against last week,load,PASS,+6.6%,"daily mean 54360 MW, a week earlier 50976 MW"
+2026-11-29,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-29,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-29,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-29,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 49008 repeated 0.25 h from 00:00
+2026-11-29,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 168 repeated 0.25 h from 00:00
+2026-11-29,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 2 repeated 0.25 h from 07:30
+2026-11-30,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-11-30,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-11-30,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-11-30,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-30,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-30,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-11-30,data,freshness,co2,PASS,3 d,"last value 2026-11-27, limit 35 days"
+2026-11-30,data,freshness,ttf,PASS,3 d,"last value 2026-11-27, limit 10 days"
+2026-11-30,data,jump against last week,load,PASS,+1.3%,"daily mean 62029 MW, a week earlier 61259 MW"
+2026-11-30,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-11-30,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-11-30,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-11-30,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 48921 repeated 0.25 h from 00:00
+2026-11-30,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 200 repeated 0.25 h from 00:00
+2026-11-30,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:30
+2026-12-01,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-01,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-01,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-01,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-01,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-01,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-01,data,freshness,co2,PASS,1 d,"last value 2026-11-30, limit 35 days"
+2026-12-01,data,freshness,ttf,PASS,1 d,"last value 2026-11-30, limit 10 days"
+2026-12-01,data,jump against last week,load,PASS,+1.8%,"daily mean 63160 MW, a week earlier 62014 MW"
+2026-12-01,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-01,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-01,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-01,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 54109 repeated 0.25 h from 00:00
+2026-12-01,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 187 repeated 0.25 h from 00:00
+2026-12-01,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:30
+2026-12-02,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-02,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-02,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-02,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-02,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-02,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-02,data,freshness,co2,PASS,1 d,"last value 2026-12-01, limit 35 days"
+2026-12-02,data,freshness,ttf,PASS,1 d,"last value 2026-12-01, limit 10 days"
+2026-12-02,data,jump against last week,load,PASS,+1.0%,"daily mean 62548 MW, a week earlier 61947 MW"
+2026-12-02,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-02,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-02,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-02,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 52421 repeated 0.25 h from 00:00
+2026-12-02,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 197 repeated 0.25 h from 00:00
+2026-12-02,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 1 repeated 0.25 h from 07:30
+2026-12-03,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-03,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-03,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-03,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-03,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-03,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-03,data,freshness,co2,PASS,2 d,"last value 2026-12-01, limit 35 days"
+2026-12-03,data,freshness,ttf,PASS,1 d,"last value 2026-12-02, limit 10 days"
+2026-12-03,data,jump against last week,load,PASS,+0.6%,"daily mean 64059 MW, a week earlier 63648 MW"
+2026-12-03,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-03,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-03,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-03,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 54230 repeated 0.25 h from 00:00
+2026-12-03,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 247 repeated 0.25 h from 00:00
+2026-12-03,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:30
+2026-12-04,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-04,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-04,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-04,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-04,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-04,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-04,data,freshness,co2,PASS,1 d,"last value 2026-12-03, limit 35 days"
+2026-12-04,data,freshness,ttf,PASS,1 d,"last value 2026-12-03, limit 10 days"
+2026-12-04,data,jump against last week,load,PASS,-0.4%,"daily mean 63487 MW, a week earlier 63740 MW"
+2026-12-04,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-04,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-04,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-04,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 54923 repeated 0.25 h from 00:00
+2026-12-04,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 323 repeated 0.25 h from 00:00
+2026-12-04,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:30
+2026-12-05,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-05,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-05,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-05,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-05,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-05,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-05,data,freshness,co2,PASS,1 d,"last value 2026-12-04, limit 35 days"
+2026-12-05,data,freshness,ttf,PASS,1 d,"last value 2026-12-04, limit 10 days"
+2026-12-05,data,jump against last week,load,PASS,+1.2%,"daily mean 55759 MW, a week earlier 55121 MW"
+2026-12-05,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-05,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-05,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-05,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 53095 repeated 0.25 h from 00:00
+2026-12-05,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 259 repeated 0.25 h from 00:00
+2026-12-05,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 25 repeated 0.25 h from 07:45
+2026-12-06,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-06,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-06,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-06,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-06,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-06,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-06,data,freshness,co2,PASS,2 d,"last value 2026-12-04, limit 35 days"
+2026-12-06,data,freshness,ttf,PASS,2 d,"last value 2026-12-04, limit 10 days"
+2026-12-06,data,jump against last week,load,PASS,+0.6%,"daily mean 54683 MW, a week earlier 54360 MW"
+2026-12-06,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-06,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-06,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-06,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 48874 repeated 0.25 h from 00:00
+2026-12-06,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 248 repeated 0.25 h from 00:00
+2026-12-06,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 21 repeated 0.25 h from 07:45
+2026-12-07,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-07,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-07,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-07,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-07,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-07,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-07,data,freshness,co2,PASS,3 d,"last value 2026-12-04, limit 35 days"
+2026-12-07,data,freshness,ttf,PASS,3 d,"last value 2026-12-04, limit 10 days"
+2026-12-07,data,jump against last week,load,PASS,+5.8%,"daily mean 65600 MW, a week earlier 62029 MW"
+2026-12-07,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-07,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-07,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-07,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 50935 repeated 0.25 h from 00:00
+2026-12-07,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 256 repeated 0.25 h from 00:00
+2026-12-07,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 8 repeated 0.25 h from 07:45
+2026-12-08,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-08,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-08,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-08,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-08,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-08,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-08,data,freshness,co2,PASS,1 d,"last value 2026-12-07, limit 35 days"
+2026-12-08,data,freshness,ttf,PASS,1 d,"last value 2026-12-07, limit 10 days"
+2026-12-08,data,jump against last week,load,PASS,+2.5%,"daily mean 64764 MW, a week earlier 63160 MW"
+2026-12-08,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-08,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-08,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-08,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 56443 repeated 0.25 h from 00:00
+2026-12-08,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 300 repeated 0.5 h from 11:30
+2026-12-08,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 7 repeated 0.25 h from 07:45
+2026-12-09,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-09,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-09,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-09,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-09,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-09,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-09,data,freshness,co2,PASS,1 d,"last value 2026-12-08, limit 35 days"
+2026-12-09,data,freshness,ttf,PASS,1 d,"last value 2026-12-08, limit 10 days"
+2026-12-09,data,jump against last week,load,PASS,+5.0%,"daily mean 65660 MW, a week earlier 62548 MW"
+2026-12-09,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-09,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-09,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-09,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 54376 repeated 0.25 h from 00:00
+2026-12-09,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 222 repeated 0.25 h from 00:00
+2026-12-09,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 4 repeated 0.25 h from 07:45
+2026-12-10,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-10,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-10,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-10,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-10,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-10,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-10,data,freshness,co2,PASS,1 d,"last value 2026-12-09, limit 35 days"
+2026-12-10,data,freshness,ttf,PASS,1 d,"last value 2026-12-09, limit 10 days"
+2026-12-10,data,jump against last week,load,PASS,+1.8%,"daily mean 65218 MW, a week earlier 64059 MW"
+2026-12-10,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-10,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-10,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-10,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 55168 repeated 0.25 h from 00:00
+2026-12-10,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 194 repeated 0.25 h from 00:00
+2026-12-10,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:45
+2026-12-11,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-11,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-11,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-11,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-11,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-11,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-11,data,freshness,co2,PASS,1 d,"last value 2026-12-10, limit 35 days"
+2026-12-11,data,freshness,ttf,PASS,1 d,"last value 2026-12-10, limit 10 days"
+2026-12-11,data,jump against last week,load,PASS,+0.2%,"daily mean 63593 MW, a week earlier 63487 MW"
+2026-12-11,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-11,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-11,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-11,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 54667 repeated 0.25 h from 00:00
+2026-12-11,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 121 repeated 0.5 h from 03:00
+2026-12-11,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 2 repeated 0.25 h from 07:45
+2026-12-12,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-12,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-12,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-12,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-12,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-12,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-12,data,freshness,co2,PASS,1 d,"last value 2026-12-11, limit 35 days"
+2026-12-12,data,freshness,ttf,PASS,1 d,"last value 2026-12-11, limit 10 days"
+2026-12-12,data,jump against last week,load,PASS,+0.4%,"daily mean 55987 MW, a week earlier 55759 MW"
+2026-12-12,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-12,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-12,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-12,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 52432 repeated 0.25 h from 00:00
+2026-12-12,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 215 repeated 0.25 h from 00:00
+2026-12-12,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:45
+2026-12-13,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-13,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-13,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-13,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-13,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-13,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-13,data,freshness,co2,PASS,2 d,"last value 2026-12-11, limit 35 days"
+2026-12-13,data,freshness,ttf,PASS,2 d,"last value 2026-12-11, limit 10 days"
+2026-12-13,data,jump against last week,load,PASS,+2.7%,"daily mean 56145 MW, a week earlier 54683 MW"
+2026-12-13,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-13,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-13,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-13,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 50829 repeated 0.25 h from 00:00
+2026-12-13,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 134 repeated 0.5 h from 09:15
+2026-12-13,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:45
+2026-12-14,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-14,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-14,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-14,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-14,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-14,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-14,data,freshness,co2,PASS,3 d,"last value 2026-12-11, limit 35 days"
+2026-12-14,data,freshness,ttf,PASS,3 d,"last value 2026-12-11, limit 10 days"
+2026-12-14,data,jump against last week,load,PASS,-3.7%,"daily mean 63188 MW, a week earlier 65600 MW"
+2026-12-14,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-14,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-14,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-14,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 51151 repeated 0.25 h from 00:00
+2026-12-14,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 180 repeated 0.25 h from 00:00
+2026-12-14,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:45
+2026-12-15,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-15,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-15,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-15,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-15,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-15,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-15,data,freshness,co2,PASS,1 d,"last value 2026-12-14, limit 35 days"
+2026-12-15,data,freshness,ttf,PASS,1 d,"last value 2026-12-14, limit 10 days"
+2026-12-15,data,jump against last week,load,PASS,-3.7%,"daily mean 62375 MW, a week earlier 64764 MW"
+2026-12-15,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-15,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-15,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-15,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 53128 repeated 0.25 h from 00:00
+2026-12-15,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 196 repeated 0.5 h from 15:30
+2026-12-15,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:45
+2026-12-16,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-16,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-16,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-16,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-16,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-16,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-16,data,freshness,co2,PASS,2 d,"last value 2026-12-14, limit 35 days"
+2026-12-16,data,freshness,ttf,PASS,1 d,"last value 2026-12-15, limit 10 days"
+2026-12-16,data,jump against last week,load,PASS,-6.5%,"daily mean 61419 MW, a week earlier 65660 MW"
+2026-12-16,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-16,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-16,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-16,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 50672 repeated 0.25 h from 00:00
+2026-12-16,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 146 repeated 0.25 h from 00:00
+2026-12-16,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:45
+2026-12-17,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-17,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-17,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-17,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-17,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-17,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-17,data,freshness,co2,PASS,3 d,"last value 2026-12-14, limit 35 days"
+2026-12-17,data,freshness,ttf,PASS,1 d,"last value 2026-12-16, limit 10 days"
+2026-12-17,data,jump against last week,load,PASS,-8.6%,"daily mean 59601 MW, a week earlier 65218 MW"
+2026-12-17,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-17,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-17,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-17,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 49235 repeated 0.25 h from 00:00
+2026-12-17,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 191 repeated 0.5 h from 13:45
+2026-12-17,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:45
+2026-12-18,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-18,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-18,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-18,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-18,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-18,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-18,data,freshness,co2,PASS,4 d,"last value 2026-12-14, limit 35 days"
+2026-12-18,data,freshness,ttf,PASS,1 d,"last value 2026-12-17, limit 10 days"
+2026-12-18,data,jump against last week,load,PASS,-8.6%,"daily mean 58146 MW, a week earlier 63593 MW"
+2026-12-18,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-18,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-18,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-18,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 48784 repeated 0.25 h from 00:00
+2026-12-18,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 133 repeated 0.5 h from 03:30
+2026-12-18,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:45
+2026-12-19,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-19,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-19,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-19,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-19,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-19,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-19,data,freshness,co2,PASS,5 d,"last value 2026-12-14, limit 35 days"
+2026-12-19,data,freshness,ttf,PASS,1 d,"last value 2026-12-18, limit 10 days"
+2026-12-19,data,jump against last week,load,PASS,-6.1%,"daily mean 52547 MW, a week earlier 55987 MW"
+2026-12-19,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-19,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-19,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-19,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 48677 repeated 0.25 h from 00:00
+2026-12-19,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 109 repeated 0.25 h from 00:00
+2026-12-19,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:45
+2026-12-20,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-20,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-20,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-20,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-20,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-20,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-20,data,freshness,co2,PASS,6 d,"last value 2026-12-14, limit 35 days"
+2026-12-20,data,freshness,ttf,PASS,2 d,"last value 2026-12-18, limit 10 days"
+2026-12-20,data,jump against last week,load,PASS,-9.3%,"daily mean 50920 MW, a week earlier 56145 MW"
+2026-12-20,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-20,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-20,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-20,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 46187 repeated 0.25 h from 00:00
+2026-12-20,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 183 repeated 0.5 h from 12:30
+2026-12-20,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:45
+2026-12-21,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-21,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-21,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-21,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-21,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-21,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-21,data,freshness,co2,PASS,7 d,"last value 2026-12-14, limit 35 days"
+2026-12-21,data,freshness,ttf,PASS,3 d,"last value 2026-12-18, limit 10 days"
+2026-12-21,data,jump against last week,load,PASS,-6.5%,"daily mean 59092 MW, a week earlier 63188 MW"
+2026-12-21,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-21,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-21,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-21,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 47076 repeated 0.25 h from 00:00
+2026-12-21,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 211 repeated 0.5 h from 11:45
+2026-12-21,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 64 repeated 0.25 h from 08:00
+2026-12-22,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-22,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-22,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-22,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-22,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-22,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-22,data,freshness,co2,PASS,8 d,"last value 2026-12-14, limit 35 days"
+2026-12-22,data,freshness,ttf,PASS,1 d,"last value 2026-12-21, limit 10 days"
+2026-12-22,data,jump against last week,load,PASS,-7.1%,"daily mean 57971 MW, a week earlier 62375 MW"
+2026-12-22,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-22,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-22,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-22,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 49254 repeated 0.25 h from 00:00
+2026-12-22,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 144 repeated 0.5 h from 01:45
+2026-12-22,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 0 repeated 0.25 h from 07:45
+2026-12-23,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-23,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-23,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-23,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-23,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-23,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-23,data,freshness,co2,PASS,9 d,"last value 2026-12-14, limit 35 days"
+2026-12-23,data,freshness,ttf,PASS,1 d,"last value 2026-12-22, limit 10 days"
+2026-12-23,data,jump against last week,load,PASS,-9.7%,"daily mean 55448 MW, a week earlier 61419 MW"
+2026-12-23,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-23,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-23,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-23,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 48244 repeated 0.25 h from 00:00
+2026-12-23,data,stuck values,prices,PASS,0.25 h,price_eur_mwh: 194 repeated 0.25 h from 00:00
+2026-12-23,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 33 repeated 0.25 h from 08:00
+2026-12-24,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-24,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-24,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-24,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-24,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-24,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-24,data,freshness,co2,PASS,10 d,"last value 2026-12-14, limit 35 days"
+2026-12-24,data,freshness,ttf,PASS,1 d,"last value 2026-12-23, limit 10 days"
+2026-12-24,data,jump against last week,load,PASS,-11.9%,"daily mean 52520 MW, a week earlier 59601 MW"
+2026-12-24,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-24,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-24,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-24,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 47340 repeated 0.25 h from 00:00
+2026-12-24,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 96 repeated 0.5 h from 09:30
+2026-12-24,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 29 repeated 0.25 h from 08:00
+2026-12-25,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-25,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-25,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-25,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-25,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-25,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-25,data,freshness,co2,PASS,11 d,"last value 2026-12-14, limit 35 days"
+2026-12-25,data,freshness,ttf,PASS,1 d,"last value 2026-12-24, limit 10 days"
+2026-12-25,data,jump against last week,load,PASS,-19.1%,"daily mean 47054 MW, a week earlier 58146 MW"
+2026-12-25,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-25,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-25,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-25,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 44432 repeated 0.25 h from 00:00
+2026-12-25,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 150 repeated 0.5 h from 19:45
+2026-12-25,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 22 repeated 0.25 h from 08:00
+2026-12-26,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-26,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-26,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-26,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-26,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-26,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-26,data,freshness,co2,PASS,12 d,"last value 2026-12-14, limit 35 days"
+2026-12-26,data,freshness,ttf,PASS,2 d,"last value 2026-12-24, limit 10 days"
+2026-12-26,data,jump against last week,load,PASS,-14.2%,"daily mean 45098 MW, a week earlier 52547 MW"
+2026-12-26,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-26,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-26,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-26,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 43465 repeated 0.25 h from 00:00
+2026-12-26,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 40 repeated 0.5 h from 21:15
+2026-12-26,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 40 repeated 0.25 h from 08:00
+2026-12-27,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-27,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-27,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-27,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-27,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-27,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-27,data,freshness,co2,PASS,13 d,"last value 2026-12-14, limit 35 days"
+2026-12-27,data,freshness,ttf,PASS,3 d,"last value 2026-12-24, limit 10 days"
+2026-12-27,data,jump against last week,load,PASS,-5.0%,"daily mean 48399 MW, a week earlier 50920 MW"
+2026-12-27,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-27,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-27,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-27,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 44804 repeated 0.25 h from 00:00
+2026-12-27,data,stuck values,prices,PASS,0.75 h,price_eur_mwh: 88 repeated 0.75 h from 15:30
+2026-12-27,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 55 repeated 0.25 h from 08:00
+2026-12-27,implementation,all hours forecast,LEAR,PASS,24/24,hours with quantiles
+2026-12-27,implementation,all hours forecast,LightGBM,PASS,24/24,hours with quantiles
+2026-12-27,implementation,all hours forecast,naive,PASS,24/24,hours with quantiles
+2026-12-27,implementation,final equals journal,LEAR,PASS,lear,medians identical
+2026-12-27,implementation,final equals journal,LightGBM,PASS,lgbm_v05,medians identical
+2026-12-27,implementation,final equals journal,naive,PASS,naive_q,medians identical
+2026-12-27,implementation,made in time,LEAR,FAIL,26.12 19:11,deadline 26.12 12:00
+2026-12-27,implementation,made in time,LightGBM,FAIL,26.12 19:26,deadline 26.12 12:00
+2026-12-27,implementation,made in time,naive,FAIL,26.12 18:59,deadline 26.12 12:00
+2026-12-27,implementation,quantile order,LEAR,PASS,0.000,"largest crossing, EUR/MWh"
+2026-12-27,implementation,quantile order,LightGBM,PASS,0.000,"largest crossing, EUR/MWh"
+2026-12-27,implementation,quantile order,naive,PASS,0.000,"largest crossing, EUR/MWh"
+2026-12-27,implementation,variant choice,LEAR,PASS,lear,best variant
+2026-12-27,implementation,variant choice,LightGBM,PASS,lgbm_v05,best variant
+2026-12-27,implementation,variant choice,naive,PASS,naive_q,best variant
+2026-12-28,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-28,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
+2026-12-28,data,completeness,wind_solar,PASS,100.0%,solar_mw: 96 of 96 values
+2026-12-28,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-28,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-28,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-28,data,freshness,co2,PASS,14 d,"last value 2026-12-14, limit 35 days"
+2026-12-28,data,freshness,ttf,PASS,4 d,"last value 2026-12-24, limit 10 days"
+2026-12-28,data,jump against last week,load,PASS,-8.0%,"daily mean 54391 MW, a week earlier 59092 MW"
+2026-12-28,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-28,data,physical bounds,prices,PASS,0,0 violations in 96 values
+2026-12-28,data,physical bounds,wind_solar,PASS,0,0 violations in 288 values
+2026-12-28,data,revisions,load_forecast_mw,PASS,0.0%,"0 values changed, largest 0 MW"
+2026-12-28,data,revisions,solar_mw,PASS,0.0%,"0 values changed, largest 0 MW"
+2026-12-28,data,revisions,wind_offshore_mw,PASS,0.0%,"0 values changed, largest 0 MW"
+2026-12-28,data,revisions,wind_onshore_mw,PASS,0.0%,"0 values changed, largest 0 MW"
+2026-12-28,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 43400 repeated 0.25 h from 00:00
+2026-12-28,data,stuck values,prices,PASS,0.75 h,price_eur_mwh: 70 repeated 0.75 h from 16:00
+2026-12-28,data,stuck values,wind_solar,PASS,0.25 h,solar_mw: 32 repeated 0.25 h from 08:00
+2026-12-28,implementation,all hours forecast,LEAR,PASS,24/24,hours with quantiles
+2026-12-28,implementation,all hours forecast,LightGBM,PASS,24/24,hours with quantiles
+2026-12-28,implementation,all hours forecast,naive,PASS,24/24,hours with quantiles
+2026-12-28,implementation,final equals journal,LEAR,PASS,lear_nw,medians identical
+2026-12-28,implementation,final equals journal,LightGBM,PASS,lgbm_nw,medians identical
+2026-12-28,implementation,final equals journal,naive,PASS,naive_q,medians identical
+2026-12-28,implementation,made in time,LEAR,FAIL,27.12 15:17,deadline 27.12 12:00
+2026-12-28,implementation,made in time,LightGBM,FAIL,27.12 15:18,deadline 27.12 12:00
+2026-12-28,implementation,made in time,naive,PASS,27.12 00:19,deadline 27.12 12:00
+2026-12-28,implementation,quantile order,LEAR,PASS,0.000,"largest crossing, EUR/MWh"
+2026-12-28,implementation,quantile order,LightGBM,PASS,0.000,"largest crossing, EUR/MWh"
+2026-12-28,implementation,quantile order,naive,PASS,0.000,"largest crossing, EUR/MWh"
+2026-12-28,implementation,variant choice,LEAR,PASS,lear_nw,fallback variant
+2026-12-28,implementation,variant choice,LightGBM,PASS,lgbm_nw,fallback variant
+2026-12-28,implementation,variant choice,naive,PASS,naive_q,best variant
+2026-12-29,data,completeness,load,PASS,100.0%,load_forecast_mw: 96 of 96 values
+2026-12-29,data,completeness,wind_solar,FAIL,0.0%,"solar_mw: 0 of 96 values, gaps 00:00-23:00"
+2026-12-29,data,duplicates and time grid,load,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2026-12-29,data,jump against last week,load,PASS,-7.1%,"daily mean 53876 MW, a week earlier 57971 MW"
+2026-12-29,data,physical bounds,load,PASS,0,0 violations in 96 values
+2026-12-29,data,revisions,load_forecast_mw,PASS,0.0%,"0 values changed, largest 0 MW"
+2026-12-29,data,stuck values,load,PASS,0.25 h,load_forecast_mw: 46199 repeated 0.25 h from 00:00
+2026-12-29,implementation,all hours forecast,LEAR,PASS,24/24,hours with quantiles
+2026-12-29,implementation,all hours forecast,LightGBM,PASS,24/24,hours with quantiles
+2026-12-29,implementation,all hours forecast,naive,PASS,24/24,hours with quantiles
+2026-12-29,implementation,final equals journal,LEAR,PASS,lear_nw,medians identical
+2026-12-29,implementation,final equals journal,LightGBM,PASS,lgbm_nw,medians identical
+2026-12-29,implementation,final equals journal,naive,PASS,naive_q,medians identical
+2026-12-29,implementation,made in time,LEAR,PASS,28.12 10:17,deadline 28.12 12:00
+2026-12-29,implementation,made in time,LightGBM,PASS,28.12 10:18,deadline 28.12 12:00
+2026-12-29,implementation,made in time,naive,PASS,28.12 10:17,deadline 28.12 12:00
+2026-12-29,implementation,quantile order,LEAR,PASS,0.000,"largest crossing, EUR/MWh"
+2026-12-29,implementation,quantile order,LightGBM,PASS,0.000,"largest crossing, EUR/MWh"
+2026-12-29,implementation,quantile order,naive,PASS,0.000,"largest crossing, EUR/MWh"
+2026-12-29,implementation,training date,LightGBM,PASS,2026-12-27,expected 2026-12-27
+2026-12-29,implementation,variant choice,LEAR,PASS,lear_nw,fallback variant
+2026-12-29,implementation,variant choice,LightGBM,PASS,lgbm_nw,fallback variant
+2026-12-29,implementation,variant choice,naive,PASS,naive_q,best variant
