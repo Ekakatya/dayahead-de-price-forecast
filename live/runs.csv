@@ -71,3 +71,9 @@ run_at,delivery_day,model,status
 2026-12-30 09:16,2026-12-31,lear,skipped: forecasts for the delivery day not published
 2026-12-30 09:16,2026-12-31,lgbm_v04,skipped: forecasts for the delivery day not published
 2026-12-30 09:16,2026-12-31,lgbm_v05,skipped: forecasts for the delivery day not published
+2026-12-30 10:16,2026-12-31,naive_q,already stored
+2026-12-30 10:16,2026-12-31,lear_nw,already stored
+2026-12-30 10:16,2026-12-31,lgbm_nw,already stored
+2026-12-30 10:16,2026-12-31,lear,skipped: forecasts for the delivery day not published
+2026-12-30 10:16,2026-12-31,lgbm_v04,skipped: forecasts for the delivery day not published
+2026-12-30 10:16,2026-12-31,lgbm_v05,skipped: forecasts for the delivery day not published
