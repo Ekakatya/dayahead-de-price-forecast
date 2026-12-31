@@ -1484,6 +1484,10 @@ day,block,test,source,status,value,detail
 2026-12-31,implementation,variant choice,naive,PASS,naive_q,best variant
 2027-01-01,data,completeness,load,FAIL,0.0%,"load_forecast_mw: 0 of 96 values, gaps 00:00-23:00"
 2027-01-01,data,completeness,wind_solar,FAIL,0.0%,"solar_mw: 0 of 96 values, gaps 00:00-23:00"
+2027-01-01,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2027-01-01,data,physical bounds,wind_solar,PASS,0,0 violations in 96 values
+2027-01-01,data,revisions,wind_offshore_mw,PASS,0.0%,"0 values changed, largest 0 MW"
+2027-01-01,data,stuck values,wind_solar,PASS,0.5 h,wind_offshore_mw: 6724 repeated 0.5 h from 05:00
 2027-01-01,implementation,all hours forecast,LEAR,FAIL,0/24,no forecast
 2027-01-01,implementation,all hours forecast,LightGBM,FAIL,0/24,no forecast
 2027-01-01,implementation,all hours forecast,naive,PASS,24/24,hours with quantiles
