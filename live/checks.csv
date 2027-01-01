@@ -1483,10 +1483,16 @@ day,block,test,source,status,value,detail
 2026-12-31,implementation,variant choice,LightGBM,PASS,lgbm_nw,fallback variant
 2026-12-31,implementation,variant choice,naive,PASS,naive_q,best variant
 2027-01-01,data,completeness,load,FAIL,0.0%,"load_forecast_mw: 0 of 96 values, gaps 00:00-23:00"
+2027-01-01,data,completeness,prices,PASS,100.0%,price_eur_mwh: 96 of 96 values
 2027-01-01,data,completeness,wind_solar,FAIL,0.0%,"solar_mw: 0 of 96 values, gaps 00:00-23:00"
+2027-01-01,data,duplicates and time grid,prices,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
 2027-01-01,data,duplicates and time grid,wind_solar,PASS,0,"0 duplicated, 0 conflicting, 0 off grid"
+2027-01-01,data,freshness,co2,PASS,18 d,"last value 2026-12-14, limit 35 days"
+2027-01-01,data,freshness,ttf,PASS,1 d,"last value 2026-12-31, limit 10 days"
+2027-01-01,data,physical bounds,prices,PASS,0,0 violations in 96 values
 2027-01-01,data,physical bounds,wind_solar,PASS,0,0 violations in 96 values
 2027-01-01,data,revisions,wind_offshore_mw,PASS,0.0%,"0 values changed, largest 0 MW"
+2027-01-01,data,stuck values,prices,PASS,0.5 h,price_eur_mwh: 0 repeated 0.5 h from 06:15
 2027-01-01,data,stuck values,wind_solar,PASS,0.5 h,wind_offshore_mw: 6724 repeated 0.5 h from 05:00
 2027-01-01,implementation,all hours forecast,LEAR,FAIL,0/24,no forecast
 2027-01-01,implementation,all hours forecast,LightGBM,FAIL,0/24,no forecast
@@ -1495,3 +1501,12 @@ day,block,test,source,status,value,detail
 2027-01-01,implementation,made in time,naive,PASS,31.12 00:29,deadline 31.12 12:00
 2027-01-01,implementation,quantile order,naive,PASS,0.000,"largest crossing, EUR/MWh"
 2027-01-01,implementation,variant choice,naive,PASS,naive_q,best variant
+2027-01-02,data,completeness,load,FAIL,0.0%,"load_forecast_mw: 0 of 96 values, gaps 00:00-23:00"
+2027-01-02,data,completeness,wind_solar,FAIL,0.0%,"solar_mw: 0 of 96 values, gaps 00:00-23:00"
+2027-01-02,implementation,all hours forecast,LEAR,FAIL,0/24,no forecast
+2027-01-02,implementation,all hours forecast,LightGBM,FAIL,0/24,no forecast
+2027-01-02,implementation,all hours forecast,naive,PASS,24/24,hours with quantiles
+2027-01-02,implementation,final equals journal,naive,PASS,naive_q,medians identical
+2027-01-02,implementation,made in time,naive,PASS,01.01 10:17,deadline 01.01 12:00
+2027-01-02,implementation,quantile order,naive,PASS,0.000,"largest crossing, EUR/MWh"
+2027-01-02,implementation,variant choice,naive,PASS,naive_q,best variant
