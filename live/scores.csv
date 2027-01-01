@@ -27,3 +27,4 @@ delivery_day,model,on_time,MAE,pinball,cover90
 2026-12-31,lgbm_nw,True,28.45,7.789,1.0
 2026-12-31,naive_q,True,53.351,14.718,0.875
 2027-01-01,naive_q,True,56.476,15.304,0.875
+2027-01-02,naive_q,True,78.379,19.182,0.833
