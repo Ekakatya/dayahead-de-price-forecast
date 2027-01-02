@@ -77,3 +77,15 @@ def test_scores_appear_with_the_prices(market, tmp_path):
     assert scores["on_time"].all()
     write_report(live.journal, prices, tmp_path / "report")
     assert (tmp_path / "report" / "last_day.png").exists()
+
+
+def test_shadow_models_run_before_the_wind_forecast_is_published(market, tmp_path):
+    prices, fundamentals = market
+    prices = prices.iloc[: prices.index.searchsorted(day_hours("2024-03-10")[0])]
+    unpublished = fundamentals.copy()
+    unpublished.loc[day_hours("2024-03-10"), WIND] = np.nan
+    live = Live(prices, unpublished, tmp_path / "models", tmp_path / "journal", SETTINGS,
+                own_wind=fundamentals[WIND])
+    status = live.forecast("2024-03-10", MORNING_TIME)
+    assert status["lgbm_own"] == status["lear_own"] == "stored"
+    assert status["lear"].startswith("skipped")

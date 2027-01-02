@@ -18,7 +18,7 @@ import pandas as pd
 from dayahead.config import LOCAL_TZ
 from dayahead.data import day_hours
 from dayahead.features import ALL_FEATURE_COLUMNS, FUEL_FEATURE_COLUMNS, build_features
-from dayahead.lear import LEAR, by_day
+from dayahead.lear import LEAR, LearWithOwnForecast, by_day
 from dayahead.models import (
     QUANTILES,
     HistoricalErrorQuantiles,
@@ -38,7 +38,10 @@ LGBM_FEATURES = {
 }
 MORNING = ("naive_q", "lear_nw", "lgbm_nw")       # do not need wind and solar of T
 FULL = ("lear", "lgbm_v04", "lgbm_v05")
-MODELS = MORNING + FULL
+# shadow models: own wind and solar forecast from weather, recorded but not issued yet
+OWN = ("lear_own", "lgbm_own")
+MODELS = MORNING + FULL + OWN
+WIND_COLUMNS = ["solar_mw", "wind_onshore_mw", "wind_offshore_mw"]
 
 Q_COLUMNS = [f"q{round(t * 100):02d}" for t in QUANTILES]
 RAW_COLUMNS = [f"raw{round(t * 100):02d}" for t in QUANTILES]
@@ -83,8 +86,17 @@ def write_journal(journal: pd.DataFrame, folder: Path) -> None:
 
 class Live:
     def __init__(self, prices: pd.Series, fundamentals: pd.DataFrame, models_dir: Path,
-                 journal_dir: Path, settings: Settings | None = None):
-        """fundamentals: hourly forecasts including the fuel columns."""
+                 journal_dir: Path, settings: Settings | None = None,
+                 own_wind: pd.DataFrame | None = None):
+        """fundamentals: hourly forecasts including the fuel columns.
+
+        own_wind: our forecast of wind and solar from weather, for the shadow models.
+        """
+        self.own = None
+        if own_wind is not None:
+            hours = fundamentals.index.union(own_wind.dropna().index)
+            self.own = fundamentals.reindex(hours)
+            self.own.loc[own_wind.dropna().index, WIND_COLUMNS] = own_wind.dropna()[WIND_COLUMNS]
         self.prices = prices
         self.fundamentals = fundamentals
         self.models_dir = models_dir
@@ -99,6 +111,11 @@ class Live:
 
     def lgbm(self, name: str, cutoff: str) -> QuantileLightGBM:
         """The model of the week: loaded if it was saved, otherwise trained."""
+        if name == "lgbm_own" and (name, cutoff) not in self._models:
+            # the v05 model of the week, fed with our own wind and solar
+            self.lgbm("lgbm_v05", cutoff)
+            self._models[name, cutoff] = QuantileLightGBM.load(
+                self.models_dir / "lgbm_v05" / cutoff, self.own)
         if (name, cutoff) in self._models:
             return self._models[name, cutoff]
         folder = self.models_dir / name / cutoff
@@ -131,11 +148,16 @@ class Live:
 
     def _lear(self, name: str) -> LEAR:
         if name not in self._models:
-            model = LEAR(
-                self.fundamentals, calibration_days=self.settings.lear_days,
-                error_days=self.settings.calibration_days,
-                min_errors=self.settings.min_calibration_days, use_renewables=name == "lear",
-            )
+            settings = {
+                "calibration_days": self.settings.lear_days,
+                "error_days": self.settings.calibration_days,
+                "min_errors": self.settings.min_calibration_days,
+            }
+            if name == "lear_own":
+                model = LearWithOwnForecast(self.fundamentals, self.own, **settings)
+                model.name = name
+            else:
+                model = LEAR(self.fundamentals, use_renewables=name == "lear", **settings)
             stored = self.journal[self.journal["model"] == name]
             if len(stored):
                 table = by_day(stored.set_index("hour_utc")["raw50"].sort_index())
@@ -238,6 +260,10 @@ class Live:
                 needed += ["solar_mw", "wind_onshore_mw", "wind_offshore_mw"]
             if name != "naive_q" and self.fundamentals.reindex(hours)[needed].isna().any().any():
                 status[name] = "skipped: forecasts for the delivery day not published"
+                continue
+            if name in OWN and (self.own is None
+                                or self.own.reindex(hours)[WIND_COLUMNS].isna().any().any()):
+                status[name] = "skipped: no weather forecast"
                 continue
             try:                  # one broken model must not stop the others
                 status[name] = self._forecast_one(name, delivery, issued, clock)

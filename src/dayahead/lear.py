@@ -106,3 +106,20 @@ class LEAR:
 
     def predict(self, prices: pd.Series, target_date: str) -> pd.Series:
         return self.predict_quantiles(prices, target_date)[0.5].rename(self.name)
+
+
+class LearWithOwnForecast(LEAR):
+    """LEAR learns from the published forecasts; only the delivery day gets our own wind and
+    solar forecast (own_fundamentals)."""
+
+    def __init__(self, fundamentals: pd.DataFrame, own_fundamentals: pd.DataFrame, **settings):
+        super().__init__(fundamentals, **settings)
+        self.own = LEAR(own_fundamentals).exogenous[1]
+
+    def _inputs(self, prices: pd.DataFrame, days: pd.DatetimeIndex):
+        inputs, price_scale = super()._inputs(prices, days)
+        published = self.exogenous[1].reindex(days[:-1]).to_numpy()
+        target = self.own.reindex(days[-1:]).to_numpy()
+        # columns 168-191: renewables of day d, after 4x24 prices and 3x24 load
+        inputs[-1, 168:192] = _scale(published).forward(target)[0]
+        return inputs, price_scale

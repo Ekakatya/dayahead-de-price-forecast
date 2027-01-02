@@ -21,7 +21,7 @@ from dayahead.config import (
 )
 from dayahead.data import day_hours
 from dayahead.experiments import forecasts_to_frame, load_forecasts
-from dayahead.lear import LEAR, _scale
+from dayahead.lear import LearWithOwnForecast
 from dayahead.models import RollingCalibration
 from dayahead.sources import FUELS_PATH, add_fuel_features
 from dayahead.validation import run_quantile_backtest, score_quantiles
@@ -29,21 +29,6 @@ from dayahead.validation import run_quantile_backtest, score_quantiles
 TRAIN = ("2022-12-01", "2023-12-31")
 TEST = ("2024-02-29", "2024-12-31")      # 80 m and 120 m wind are archived from February 2024
 DAYS = ("2024-03-01", "2024-12-31")
-
-
-class LearWithOwnForecast(LEAR):
-    """LEAR learns from published forecasts; only the delivery day gets our own."""
-
-    def __init__(self, fundamentals, own_fundamentals):
-        super().__init__(fundamentals)
-        self.own = LEAR(own_fundamentals).exogenous[1]
-
-    def _inputs(self, prices, days):
-        inputs, price_scale = super()._inputs(prices, days)
-        published = self.exogenous[1].reindex(days[:-1]).to_numpy()
-        target = self.own.reindex(days[-1:]).to_numpy()
-        inputs[-1, 168:192] = _scale(published).forward(target)[0]    # renewables of day d
-        return inputs, price_scale
 
 
 parser = argparse.ArgumentParser(description="Test an own wind and solar forecast.")

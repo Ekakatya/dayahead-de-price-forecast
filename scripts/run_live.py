@@ -11,7 +11,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from dayahead import checks, monitoring, pipeline, sources, storage
+from dayahead import checks, monitoring, pipeline, sources, storage, weather
 from dayahead.config import (
     FUNDAMENTALS_PATH,
     LOCAL_DATA_DIR,
@@ -76,15 +76,26 @@ if fuels is None:
     fuels = pd.DataFrame({"ttf": np.nan, "co2": np.nan}, index=pd.DatetimeIndex([today]))
 fundamentals = sources.add_fuel_features(fundamentals, fuels.reindex(columns=["ttf", "co2"]))
 
-live = Live(prices, fundamentals, LOCAL_DATA_DIR / "live_models", folder / "journal")
+# our own wind and solar forecast; without it everything else runs as before
+own_wind = None
+try:
+    own_wind = weather.own_forecast(fundamentals, today, LOCAL_DATA_DIR / "weather")
+    tomorrow = own_wind.rename(columns=lambda c: f"own_{c}")
+    save_inputs(folder / "inputs", {"own": tomorrow}, now)
+except Exception as error:
+    print(f"Own wind and solar forecast failed: {type(error).__name__}: {error}", flush=True)
+
+live = Live(prices, fundamentals, LOCAL_DATA_DIR / "live_models", folder / "journal",
+            own_wind=own_wind)
 print(f"Forecasting {delivery} ...", flush=True)
 statuses = live.forecast(delivery, now, clock=lambda: pd.Timestamp.now(tz="UTC"))
 for name, status in statuses.items():
     print(f"  {name}: {status}")
 append("runs.csv", [{"run_at": checked, "delivery_day": delivery, "model": m, "status": s}
                     for m, s in statuses.items()])
-cutoffs = {name: train_cutoff(delivery) for name in LGBM_FEATURES}
-cutoffs |= {"lear": "refitted daily", "lear_nw": "refitted daily"}
+cutoffs = {name: train_cutoff(delivery) for name in [*LGBM_FEATURES, "lgbm_own"]}
+cutoffs |= {"lear": "refitted daily", "lear_nw": "refitted daily",
+            "lear_own": "refitted daily"}
 save_versions(folder / "versions.csv", now, delivery, statuses, cutoffs, fuels, commit)
 update_final(live.journal, folder / "final.csv")
 write_report(live.journal, prices, folder)

@@ -17,6 +17,7 @@ import pandas as pd
 import requests
 
 from dayahead.config import LOCAL_TZ
+from dayahead.data import day_hours
 
 HISTORY_URL = "https://historical-forecast-api.open-meteo.com/v1/forecast"
 PREVIOUS_URL = "https://previous-runs-api.open-meteo.com/v1/forecast"
@@ -42,10 +43,11 @@ def _request(url: str, params: dict) -> list:
     return payload if isinstance(payload, list) else [payload]
 
 
-def fetch(start: str, end: str, lead_days: int | None = None, model: str = "icon_eu"):
+def fetch(start: str, end: str, lead_days: int | None = None, model: str = "icon_eu",
+          url: str | None = None):
     """Hourly UTC table `<variable>_<point number>`. lead_days None = short-range archive."""
     suffix = "" if lead_days is None else f"_previous_day{lead_days}"
-    payload = _request(HISTORY_URL if lead_days is None else PREVIOUS_URL, {
+    payload = _request(url or (HISTORY_URL if lead_days is None else PREVIOUS_URL), {
         "latitude": ",".join(str(p[0]) for p in POINTS),
         "longitude": ",".join(str(p[1]) for p in POINTS),
         "start_date": start, "end_date": end, "models": model,
@@ -84,6 +86,30 @@ def download(start: str, end: str, lead_days: int | None, folder: Path,
         parts.append(pd.read_parquet(path))
         first = last + pd.Timedelta(days=1)
     return pd.concat(parts)
+
+
+LIVE_URL = "https://api.open-meteo.com/v1/forecast"
+
+
+def latest(start: str, end: str, model: str = "icon_eu") -> pd.DataFrame:
+    """The newest weather forecast there is now, for the live run."""
+    return fetch(start, end, None, model, url=LIVE_URL)
+
+
+def own_forecast(generation: pd.DataFrame, today: pd.Timestamp, folder: Path) -> pd.DataFrame:
+    """Wind and solar from weather: past days from the 48 h old runs, tomorrow from the newest.
+
+    generation: the published forecasts. today: local date without time zone.
+    """
+    day = pd.Timedelta(days=1)
+    train = download("2022-12-01", f"{today - day:%Y-%m-%d}", None, folder)
+    models = fit(train, generation)
+    past = download(f"{today - 100 * day:%Y-%m-%d}", f"{today:%Y-%m-%d}", 2, folder)
+    newest = latest(f"{today:%Y-%m-%d}", f"{today + day:%Y-%m-%d}")
+    # the newest run is used only for the delivery day, never for the past
+    delivery = newest[newest.index >= day_hours(f"{today + day:%Y-%m-%d}")[0]]
+    table = pd.concat([past[past.index < delivery.index.min()], delivery])
+    return predict(models, table, generation)
 
 
 def capacity(series: pd.Series) -> pd.Series:
