@@ -1,0 +1,2 @@
+- lgbm_own: MAE 15.92, closes 78% of the gap
+- lear_own: MAE 16.73, closes 72% of the gap
